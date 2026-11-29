@@ -37,8 +37,8 @@ public sealed class LogEntry
     public string LevelText => Level switch
     {
         LogLevel.Success => "OK",
-        LogLevel.Warning => "VAROVÁNÍ",
-        LogLevel.Error => "CHYBA",
+        LogLevel.Warning => Loc.T("VAROVÁNÍ"),
+        LogLevel.Error => Loc.T("CHYBA"),
         _ => "INFO",
     };
 

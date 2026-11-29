@@ -166,7 +166,7 @@
       <Setter Property="Cursor" Value="Arrow" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Border Background="{DynamicResource ScrollTrackBrush}" CornerRadius="999" Margin="6,6,3,6">
+          <Border Background="Transparent" CornerRadius="999" Margin="5,14,5,14">
             <Track Minimum="{TemplateBinding Minimum}"
                    Maximum="{TemplateBinding Maximum}"
                    Value="{TemplateBinding Value, Mode=TwoWay}"
@@ -184,14 +184,15 @@
           </Border>
         </ControlTemplate>
       </Setter>
+      <Setter Property="Background" Value="Transparent" />
       <Style Selector="^:vertical">
-        <Setter Property="Width" Value="15" />
+        <Setter Property="Width" Value="16" />
       </Style>
       <Style Selector="^:horizontal">
-        <Setter Property="Height" Value="15" />
+        <Setter Property="Height" Value="16" />
         <Setter Property="Template">
           <ControlTemplate>
-            <Border Background="{DynamicResource ScrollTrackBrush}" CornerRadius="999" Margin="6,6,6,3">
+            <Border Background="Transparent" CornerRadius="999" Margin="14,5,14,5">
               <Track Minimum="{TemplateBinding Minimum}"
                      Maximum="{TemplateBinding Maximum}"
                      Value="{TemplateBinding Value, Mode=TwoWay}"

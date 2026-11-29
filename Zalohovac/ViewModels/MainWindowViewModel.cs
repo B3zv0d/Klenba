@@ -20,11 +20,12 @@ public partial class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel()
     {
         _settings = _settingsService.Load();
+        Loc.SetLanguage(_settings.Language);
 
         _notificationTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
         _notificationTimer.Tick += (_, _) => TickToasts();
 
-        Appearance = new AppearanceViewModel(_settings, Save, Notify);
+        Appearance = new AppearanceViewModel(_settings, Save, Notify, ApplyLanguage, ImportSettings, () => IsOnboardingVisible = true);
         Logs = new LogsViewModel();
         Filters = new FiltersViewModel(_settings, Save, Notify);
         Backup = new BackupViewModel(_settings, Save, Filters, Logs, Notify);
@@ -52,9 +53,10 @@ public partial class MainWindowViewModel : ViewModelBase
         _drivePoll = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _drivePoll.Tick += async (_, _) => await PollDrivesAsync();
 
-        Logs.Add(LogLevel.Info, $"Klenba spuštěna. Uživatelský profil: {UserProfilePath}");
-        Logs.Add(LogLevel.Info, "Načteny vektorové ikony typů souborů a složek (FileIconResolver).");
+        Logs.Add(LogLevel.Info, Loc.F("Klenba spuštěna. Uživatelský profil: {0}", UserProfilePath));
+        Logs.Add(LogLevel.Info, Loc.T("Načteny vektorové ikony typů souborů a složek (FileIconResolver)."));
 
+        IsOnboardingVisible = !_settings.OnboardingCompleted;
         _ = InitializeAsync();
     }
 
@@ -97,7 +99,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ObservableCollection<DriveItem> Drives { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDrive), nameof(DriveCapacityText), nameof(DriveUsedPercent), nameof(DriveStateText), nameof(DriveStateDetail),
+    [NotifyPropertyChangedFor(nameof(HasDrive), nameof(DriveUsedPercent), nameof(DriveStateText), nameof(DriveStateDetail),
         nameof(TargetFolder), nameof(TargetFolderDisplay), nameof(HasCustomTarget), nameof(TargetHint))]
     [NotifyCanExecuteChangedFor(nameof(OpenDriveCommand))]
     public partial DriveItem? SelectedDrive { get; set; }
@@ -114,6 +116,9 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     public bool HasDrive => SelectedDrive is not null;
+
+    [ObservableProperty]
+    public partial bool IsEjecting { get; set; }
     public int DriveCount => Drives.Count;
 
     [RelayCommand]
@@ -123,10 +128,9 @@ public partial class MainWindowViewModel : ViewModelBase
             SelectedDrive = drive;
     }
     public bool CanChangeDrive => !Backup.IsRunning;
-    public string DriveCapacityText => SelectedDrive?.CapacityText ?? "Žádný cílový disk";
     public double DriveUsedPercent => SelectedDrive?.UsedPercent ?? 0;
-    public string DriveStateText => HasDrive ? "Připojeno" : "Odpojeno";
-    public string DriveStateDetail => HasDrive ? (HasCustomTarget ? "vlastní složka" : "kořen disku") : "připojte disk";
+    public string DriveStateText => HasDrive ? Loc.T("Připojeno") : Loc.T("Odpojeno");
+    public string DriveStateDetail => HasDrive ? (HasCustomTarget ? Loc.T("vlastní složka") : Loc.T("kořen disku")) : Loc.T("připojte disk");
 
     // ---------- Cilova slozka na disku ----------
     /// <summary>Slozka, do ktere vznikne Backup_*: vlastni slozka zvoleneho disku, jinak jeho koren.</summary>
@@ -143,10 +147,10 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     public bool HasCustomTarget => SelectedDrive is not null && _settings.TargetFolders.ContainsKey(SelectedDrive.RootPath);
-    public string TargetFolderDisplay => TargetFolder is null ? "Žádný cílový disk" : Path.Combine(TargetFolder, "Backup_RRRR-MM-DD_HH-mm-ss");
+    public string TargetFolderDisplay => TargetFolder is null ? Loc.T("Žádný cílový disk") : Path.Combine(TargetFolder, "Backup_RRRR-MM-DD_HH-mm-ss");
     public string TargetHint => HasCustomTarget
-        ? "Zálohy se ukládají do vlastní složky na disku."
-        : "Zálohy se ukládají přímo do kořene disku. Můžete zvolit vlastní složku.";
+        ? Loc.T("Zálohy se ukládají do vlastní složky na disku.")
+        : Loc.T("Zálohy se ukládají přímo do kořene disku. Můžete zvolit vlastní složku.");
 
     private void NotifyTargetChanged()
     {
@@ -163,7 +167,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (Backup.IsRunning)
             return;
         var start = TargetFolder ?? Drives.FirstOrDefault()?.RootPath;
-        var picked = (await DialogService.PickFoldersAsync("Vyberte složku pro zálohy na cílovém disku", start, allowMultiple: false)).FirstOrDefault();
+        var picked = (await DialogService.PickFoldersAsync(Loc.T("Vyberte složku pro zálohy na cílovém disku"), start, allowMultiple: false)).FirstOrDefault();
         if (picked is null)
             return;
 
@@ -171,7 +175,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var drive = Drives.FirstOrDefault(d => d.RootPath.Equals(root, StringComparison.OrdinalIgnoreCase));
         if (drive is null)
         {
-            Notify($"Složka {picked} neleží na žádném z nabízených cílových disků (systémový disk se jako cíl nepoužívá).", LogLevel.Warning);
+            Notify(Loc.F("Složka {0} neleží na žádném z nabízených cílových disků (systémový disk se jako cíl nepoužívá).", picked), LogLevel.Warning);
             return;
         }
 
@@ -180,7 +184,7 @@ public partial class MainWindowViewModel : ViewModelBase
              picked.StartsWith(s.Path.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)));
         if (inSource is not null)
         {
-            Notify($"Cílová složka nesmí ležet uvnitř zálohovaného zdroje „{inSource.Name}“.", LogLevel.Warning);
+            Notify(Loc.F("Cílová složka nesmí ležet uvnitř zálohovaného zdroje „{0}“.", inSource.Name), LogLevel.Warning);
             return;
         }
 
@@ -193,7 +197,7 @@ public partial class MainWindowViewModel : ViewModelBase
         SelectedDrive = drive;
         NotifyTargetChanged();
         _ = Restore.RefreshSnapshots();
-        Notify($"Zálohy se budou ukládat do {TargetFolder}.", LogLevel.Success);
+        Notify(Loc.F("Zálohy se budou ukládat do {0}.", TargetFolder), LogLevel.Success);
     }
 
     [RelayCommand]
@@ -203,7 +207,63 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         Save();
         NotifyTargetChanged();
-        Notify($"Zálohy se budou ukládat do kořene disku {SelectedDrive.RootPath}.", LogLevel.Info);
+        Notify(Loc.F("Zálohy se budou ukládat do kořene disku {0}.", SelectedDrive.RootPath), LogLevel.Info);
+    }
+
+    /// <summary>Bezpecne odebrani disku (vybraneho nebo predaneho).</summary>
+    [RelayCommand]
+    private async Task EjectDrive(DriveItem? drive)
+    {
+        drive ??= SelectedDrive;
+        if (drive is null)
+            return;
+        if (Backup.IsRunning || Restore.IsRunning)
+        {
+            Notify(Loc.T("Disk nelze odpojit během zálohy nebo obnovy."), LogLevel.Warning);
+            return;
+        }
+
+        if (!drive.CanEject)
+        {
+            Notify(Loc.F("Disk {0} je interní a nejde bezpečně odebrat.", drive.Letter), LogLevel.Warning);
+            return;
+        }
+
+        IsEjecting = true;
+        _drivePoll.Stop();
+        EjectResult result;
+        try
+        {
+            result = await Task.Run(() => DriveEjector.Eject(drive.RootPath));
+        }
+        finally
+        {
+            IsEjecting = false;
+            _drivePoll.Start();
+        }
+
+        if (!result.Success)
+        {
+            Notify(Loc.F("Disk {0} se nepodařilo odpojit: {1}", drive.Letter, result.Message), LogLevel.Error);
+            Logs.Add(LogLevel.Warning, Loc.F("Disk {0} se nepodařilo odpojit: {1}", drive.Letter, result.Message));
+            return;
+        }
+
+        // Windows odpoji disk asynchronne - overime, ze zmizel ze seznamu
+        for (var i = 0; i < 10; i++)
+        {
+            await Task.Delay(400);
+            var roots = await Task.Run(() => _driveService.GetTargetDrives().Select(d => d.RootPath).ToList());
+            if (!roots.Contains(drive.RootPath, StringComparer.OrdinalIgnoreCase))
+            {
+                await LoadDrivesAsync(announce: false);
+                Notify(Loc.F("Disk {0} {1} je bezpečně odpojený, můžete ho vytáhnout.", drive.Letter, drive.Label), LogLevel.Success);
+                Logs.Add(LogLevel.Info, Loc.F("Disk {0} byl bezpečně odpojen.", drive.Letter));
+                return;
+            }
+        }
+
+        Notify(Loc.F("Disk {0} je stále připojený. Pravděpodobně ho používá jiný program, zavřete ho a zkuste to znovu.", drive.Letter), LogLevel.Warning);
     }
 
     [RelayCommand(CanExecute = nameof(HasDrive))]
@@ -221,7 +281,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Notify($"Disk se nepodařilo otevřít: {ex.Message}", LogLevel.Error);
+            Notify(Loc.F("Disk se nepodařilo otevřít: {0}", ex.Message), LogLevel.Error);
         }
     }
 
@@ -231,15 +291,15 @@ public partial class MainWindowViewModel : ViewModelBase
         await LoadDrivesAsync(announce: false);
         _ = Restore.RefreshSnapshots();
         Notify(Drives.Count == 0
-            ? "Nebyl nalezen žádný cílový disk. Připojte externí HDD a zkuste to znovu."
-            : $"Nalezeno disků: {Drives.Count}.", Drives.Count == 0 ? LogLevel.Warning : LogLevel.Info);
+            ? Loc.T("Nebyl nalezen žádný cílový disk. Připojte externí HDD a zkuste to znovu.")
+            : Loc.F("Nalezeno disků: {0}.", Drives.Count), Drives.Count == 0 ? LogLevel.Warning : LogLevel.Info);
     }
 
     private async Task InitializeAsync()
     {
         await LoadDrivesAsync(announce: false);
         foreach (var d in Drives)
-            Logs.Add(LogLevel.Info, $"Detekován disk {d.RootPath} {d.Label} ({d.TypeText}, {Format.Bytes(d.FreeBytes)} volných).");
+            Logs.Add(LogLevel.Info, Loc.F("Detekován disk {0} {1} ({2}, {3} volných).", d.RootPath, d.Label, d.TypeText, Format.Bytes(d.FreeBytes)));
         await Restore.RefreshSnapshots();
         _drivePoll.Start();
     }
@@ -263,8 +323,8 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             foreach (var d in drives.Where(d => !previous.Contains(d.RootPath)))
             {
-                Notify($"Připojen disk {d.RootPath} {d.Label} ({Format.Bytes(d.FreeBytes)} volných).", LogLevel.Success);
-                Logs.Add(LogLevel.Info, $"Připojen disk {d.RootPath} {d.Label}.");
+                Notify(Loc.F("Připojen disk {0} {1} ({2} volných).", d.RootPath, d.Label, Format.Bytes(d.FreeBytes)), LogLevel.Success);
+                Logs.Add(LogLevel.Info, Loc.F("Připojen disk {0} {1}.", d.RootPath, d.Label));
             }
         }
     }
@@ -296,7 +356,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (Restore.IsRunning)
         {
-            Notify("Počkejte na dokončení obnovy.", LogLevel.Warning);
+            Notify(Loc.T("Počkejte na dokončení obnovy."), LogLevel.Warning);
             return;
         }
 
@@ -328,7 +388,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         foreach (var t in Toasts.ToList())
         {
-            if (t.Tick(_notificationTimer.Interval))
+            if (t.Tick())
                 Toasts.Remove(t);
         }
 
@@ -343,8 +403,99 @@ public partial class MainWindowViewModel : ViewModelBase
             Toasts.Remove(toast);
     }
 
+    // ---------- Jazyk ----------
+    public bool IsCzech => Loc.Language == Loc.Czech;
+    public bool IsEnglish => Loc.Language == Loc.English;
+
+    public void ApplyLanguage(string language)
+    {
+        Loc.SetLanguage(language);
+        _settings.Language = Loc.Language;
+        Save();
+        Backup.RefreshTexts();
+        Restore.RefreshTexts();
+        Explorer.RefreshTexts();
+        foreach (var d in Drives)
+            d.RefreshTexts();
+        OnPropertyChanged(string.Empty);
+    }
+
+    [RelayCommand]
+    private void SetLanguage(string? language) => ApplyLanguage(language ?? Loc.Czech);
+
+    // ---------- Import nastaveni ----------
+    private bool _suppressSave;
+
+    private void ImportSettings(AppSettings imported)
+    {
+        _settingsService.Save(imported);
+        _suppressSave = true;
+        Notify(Loc.T("Nastavení nahráno. Aplikace se restartuje."), LogLevel.Success);
+        DispatcherTimer.RunOnce(App.Restart, TimeSpan.FromMilliseconds(900));
+    }
+
+    // ---------- Onboarding (pruvodce prvnim spustenim) ----------
+    public const int OnboardingSteps = 4;
+
+    [ObservableProperty]
+    public partial bool IsOnboardingVisible { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStep0), nameof(IsStep1), nameof(IsStep2), nameof(IsStep3), nameof(OnboardingStepText),
+        nameof(OnboardingNextText), nameof(CanGoBack))]
+    public partial int OnboardingStep { get; set; }
+
+    public bool IsStep0 => OnboardingStep == 0;
+    public bool IsStep1 => OnboardingStep == 1;
+    public bool IsStep2 => OnboardingStep == 2;
+    public bool IsStep3 => OnboardingStep == 3;
+    public bool CanGoBack => OnboardingStep > 0;
+    public string OnboardingStepText => Loc.F("Krok {0} z {1}", OnboardingStep + 1, OnboardingSteps);
+    public string OnboardingNextText => OnboardingStep == OnboardingSteps - 1 ? Loc.T("Začít") : Loc.T("Další");
+    public string OnboardingSourcesText => Loc.F("Zdrojových složek: {0}", Backup.Sources.Count);
+    public string OnboardingFiltersText => Loc.F("Ignorovaných typů složek: {0}", Filters.FilterCount);
+
+    partial void OnIsOnboardingVisibleChanged(bool value)
+    {
+        if (value)
+            OnboardingStep = 0;
+    }
+
+    [RelayCommand]
+    private void OnboardingNext()
+    {
+        if (OnboardingStep < OnboardingSteps - 1)
+        {
+            OnboardingStep++;
+            OnPropertyChanged(nameof(OnboardingSourcesText));
+            OnPropertyChanged(nameof(OnboardingFiltersText));
+            return;
+        }
+
+        FinishOnboarding();
+    }
+
+    [RelayCommand]
+    private void OnboardingBack()
+    {
+        if (OnboardingStep > 0)
+            OnboardingStep--;
+    }
+
+    [RelayCommand]
+    private void FinishOnboarding()
+    {
+        IsOnboardingVisible = false;
+        _settings.OnboardingCompleted = true;
+        Save();
+    }
+
     // ---------- Zivotni cyklus ----------
-    private void Save() => _settingsService.Save(_settings);
+    private void Save()
+    {
+        if (!_suppressSave)
+            _settingsService.Save(_settings);
+    }
 
     public void Shutdown()
     {

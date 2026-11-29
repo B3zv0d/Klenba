@@ -11,6 +11,7 @@ public sealed record ColorSwatch(string Name, Color Color)
 {
     public IBrush Brush => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color);
     public string Hex => $"#{Color.R:X2}{Color.G:X2}{Color.B:X2}";
+    public string DisplayName => Zalohovac.Services.Loc.T(Name);
 }
 
 /// <summary>

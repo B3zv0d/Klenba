@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Zalohovac.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Zalohovac.ViewModels"
@@ -31,12 +32,12 @@
         <Border DockPanel.Dock="Top" Classes="divider-bottom" Padding="20,16">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="3">
-              <TextBlock Classes="h2" Text="Ignorované složky (dependencies a build artefakty)" />
+              <TextBlock Classes="h2" Text="{l:Tr 'Ignorované složky (dependencies a build artefakty)'}" />
               <TextBlock Classes="caption" TextWrapping="Wrap"
-                         Text="Zdrojový disk se nikdy nemění – tyto složky se jen přeskočí při kopírování na HDD a jejich velikost se započítá do ušetřeného místa." />
+                         Text="{l:Tr 'Zdrojový disk se nikdy nemění – tyto složky se jen přeskočí při kopírování na HDD a jejich velikost se započítá do ušetřeného místa.'}" />
             </StackPanel>
             <Button Grid.Column="1" Classes="tile" Margin="12,0,0,0" VerticalAlignment="Top"
-                    Content="Obnovit výchozí" Command="{Binding ResetDefaultsCommand}" />
+                    Content="{l:Tr 'Obnovit výchozí'}" Command="{Binding ResetDefaultsCommand}" />
           </Grid>
         </Border>
 
@@ -44,7 +45,7 @@
           <StackPanel Margin="20,16" Spacing="16">
             <Grid ColumnDefinitions="*,Auto" MaxWidth="560" HorizontalAlignment="Left">
               <TextBox Text="{Binding NewFilter}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"
-                       Watermark="Název složky (např. .nuxt, coverage)…" Padding="12,9">
+                       Watermark="{l:Tr 'Název složky (např. .nuxt, coverage)…'}" Padding="12,9">
                 <TextBox.KeyBindings>
                   <KeyBinding Gesture="Enter" Command="{Binding AddFilterCommand}" />
                 </TextBox.KeyBindings>
@@ -53,7 +54,7 @@
                       Command="{Binding AddFilterCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="7">
                   <c:StrokeIcon Data="{StaticResource IconPlus}" StrokeThickness="2" />
-                  <TextBlock Text="Přidat" VerticalAlignment="Center" />
+                  <TextBlock Text="{l:Tr 'Přidat'}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
             </Grid>
@@ -72,7 +73,7 @@
                                        Info="{Binding Converter={StaticResource PathToIcon}, ConverterParameter=folder}" />
                       <TextBlock Classes="mono" FontSize="12" Text="{Binding}" VerticalAlignment="Center" />
                       <Button Classes="icon small" Width="22" Height="22"
-                              ToolTip.Tip="Odebrat filtr"
+                              ToolTip.Tip="{l:Tr 'Odebrat filtr'}"
                               Command="{Binding $parent[ItemsControl].((vm:FiltersViewModel)DataContext).RemoveFilterCommand}"
                               CommandParameter="{Binding}">
                         <c:StrokeIcon Data="{StaticResource IconClose}" Width="11" Height="11" StrokeThickness="1.8" />
@@ -89,7 +90,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <c:StrokeIcon Data="{StaticResource IconShieldCheck}" Foreground="{DynamicResource SuccessBrush}" />
                   <TextBlock Classes="h3" FontSize="12.5" VerticalAlignment="Center"
-                             Text="Chráněné kritické soubory – nikdy se neignorují" />
+                             Text="{l:Tr 'Chráněné kritické soubory – nikdy se neignorují'}" />
                 </StackPanel>
                 <ItemsControl ItemsSource="{Binding ProtectedItems}">
                   <ItemsControl.ItemsPanel>
@@ -120,8 +121,8 @@
       <DockPanel>
         <Border DockPanel.Dock="Top" Classes="divider-bottom" Padding="20,16">
           <StackPanel Spacing="3">
-            <TextBlock Classes="overline" Text="FILEICONRESOLVER" />
-            <TextBlock Classes="h2" Text="Rozpoznávané typy souborů" />
+            <TextBlock Classes="overline" Text="{l:Tr 'FILEICONRESOLVER'}" />
+            <TextBlock Classes="h2" Text="{l:Tr 'Rozpoznávané typy souborů'}" />
           </StackPanel>
         </Border>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">

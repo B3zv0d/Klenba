@@ -45,10 +45,10 @@ public partial class SourceBrowserViewModel : ViewModelBase
     public bool HasExcluded => ExcludedCount > 0;
     public string ExcludedSummary => ExcludedCount switch
     {
-        0 => "Zálohuje se celý obsah (kromě pravidel pro závislosti).",
-        1 => "1 ručně vyloučená položka",
-        < 5 => $"{ExcludedCount} ručně vyloučené položky",
-        _ => $"{ExcludedCount} ručně vyloučených položek",
+        0 => Loc.T("Zálohuje se celý obsah (kromě pravidel pro závislosti)."),
+        1 => Loc.T("1 ručně vyloučená položka"),
+        < 5 => Loc.F("{0} ručně vyloučené položky", ExcludedCount),
+        _ => Loc.F("{0} ručně vyloučených položek", ExcludedCount),
     };
 
     [RelayCommand]
@@ -109,7 +109,7 @@ public partial class SourceNode : ObservableObject
     private SourceNode(SourceBrowserViewModel owner)
     {
         _owner = owner;
-        Name = "Načítání…";
+        Name = Loc.T("Načítání…");
         FullPath = string.Empty;
         IsPlaceholder = true;
         _loaded = true;
@@ -186,11 +186,11 @@ public partial class SourceNode : ObservableObject
 
     public string? StateBadge =>
         IsPlaceholder ? null
-        : IsProtected ? "chráněno"
+        : IsProtected ? Loc.T("chráněno")
         : IsBlocked ? null
-        : IsDependency && IsSkipped ? "závislost"
-        : IsDependency ? "závislost · zálohovat"
-        : IsSkipped ? "vyloučeno"
+        : IsDependency && IsSkipped ? Loc.T("závislost")
+        : IsDependency ? Loc.T("závislost · zálohovat")
+        : IsSkipped ? Loc.T("vyloučeno")
         : null;
 
     public bool HasStateBadge => StateBadge is not null;

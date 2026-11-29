@@ -24,7 +24,7 @@ public static class DependencyScanner
         IReadOnlyList<(string Name, string Root)> sources,
         IReadOnlyCollection<string> names,
         IProgress<ScanProgress> progress,
-        CancellationToken ct) => Task.Run(() => Scan(sources, names, progress, ct), ct);
+        CancellationToken ct) => Task.Run(() => Scan(sources, names, progress, ct));
 
     private static List<DependencyHit> Scan(
         IReadOnlyList<(string Name, string Root)> sources,
@@ -46,7 +46,8 @@ public static class DependencyScanner
             stack.Push(root);
             while (stack.Count > 0)
             {
-                ct.ThrowIfCancellationRequested();
+                if (ct.IsCancellationRequested)
+                    return [];
                 var dir = stack.Pop();
                 visited++;
                 IEnumerable<DirectoryInfo> subdirs;
@@ -80,8 +81,14 @@ public static class DependencyScanner
         // pararelni mereni velikosti nalezenych slozek
         var results = new ConcurrentBag<DependencyHit>();
         var measured = 0;
-        Parallel.ForEach(found, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, f =>
+        Parallel.ForEach(found, new ParallelOptions { MaxDegreeOfParallelism = 4 }, (f, state) =>
         {
+            if (ct.IsCancellationRequested)
+            {
+                state.Stop();
+                return;
+            }
+
             long size = 0, files = 0;
             try
             {
@@ -107,6 +114,6 @@ public static class DependencyScanner
                 progress.Report(new ScanProgress(visited, found.Count, m, f.Path));
         });
 
-        return results.OrderByDescending(r => r.SizeBytes).ToList();
+        return ct.IsCancellationRequested ? [] : results.OrderByDescending(r => r.SizeBytes).ToList();
     }
 }

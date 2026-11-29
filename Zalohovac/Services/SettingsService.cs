@@ -62,6 +62,23 @@ public sealed class SettingsService
         return AppSettings.CreateDefault();
     }
 
+    /// <summary>Nacte nastaveni z libovolneho souboru (import). Vrati null, pokud soubor neni platny.</summary>
+    public static AppSettings? TryRead(string path)
+    {
+        try
+        {
+            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), JsonOptions);
+            return settings is { Sources.Count: > 0 } ? settings : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    public static void WriteTo(AppSettings settings, string path) =>
+        File.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
+
     public void Save(AppSettings settings)
     {
         try

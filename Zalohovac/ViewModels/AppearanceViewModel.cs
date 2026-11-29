@@ -17,8 +17,21 @@ public partial class AppearanceViewModel : ViewModelBase
     private readonly Action<string, LogLevel> _notify;
     private bool _loading = true;
 
-    public AppearanceViewModel(AppSettings settings, Action save, Action<string, LogLevel> notify)
+    private readonly Action<string> _setLanguage;
+    private readonly Action<AppSettings> _import;
+    private readonly Action _startOnboarding;
+
+    public AppearanceViewModel(
+        AppSettings settings,
+        Action save,
+        Action<string, LogLevel> notify,
+        Action<string> setLanguage,
+        Action<AppSettings> import,
+        Action startOnboarding)
     {
+        _setLanguage = setLanguage;
+        _import = import;
+        _startOnboarding = startOnboarding;
         _settings = settings;
         _save = save;
         _notify = notify;
@@ -47,7 +60,7 @@ public partial class AppearanceViewModel : ViewModelBase
 
     [ObservableProperty] public partial string PaletteName { get; set; } = ThemePalette.Forest.Name;
 
-    public string ThemeLabel => IsCustom ? "Vlastní pozadí · paleta vypočtená z obrázku" : "Výchozí motiv · Mlhavý les";
+    public string ThemeLabel => IsCustom ? Loc.T("Vlastní pozadí · paleta vypočtená z obrázku") : Loc.T("Výchozí motiv · Mlhavý les");
 
     public ObservableCollection<ColorSwatch> Swatches { get; } = [];
 
@@ -56,6 +69,71 @@ public partial class AppearanceViewModel : ViewModelBase
     public partial double Dim { get; set; }
 
     public string DimText => $"{Dim * 100:0} %";
+
+    // ---------- Jazyk ----------
+    public bool IsCzech => Loc.Language == Loc.Czech;
+    public bool IsEnglish => Loc.Language == Loc.English;
+
+    [RelayCommand]
+    private void SetLanguage(string? language)
+    {
+        _setLanguage(language ?? Loc.Czech);
+        OnPropertyChanged(nameof(IsCzech));
+        OnPropertyChanged(nameof(IsEnglish));
+        ThemeLabelChanged();
+    }
+
+    private void ThemeLabelChanged()
+    {
+        OnPropertyChanged(nameof(ThemeLabel));
+        if (!IsCustom)
+            PaletteName = Loc.T(ThemePalette.Forest.Name);
+        foreach (var s in Swatches.ToList())
+        {
+            var i = Swatches.IndexOf(s);
+            Swatches[i] = s with { };
+        }
+    }
+
+    [RelayCommand]
+    private void RestartApp() => App.Restart();
+
+    // ---------- Export / import nastaveni ----------
+    [RelayCommand]
+    private async Task ExportSettings()
+    {
+        var path = await DialogService.SaveFileAsync(Loc.T("Uložit nastavení Klenby"), $"klenba-nastaveni-{DateTime.Now:yyyy-MM-dd}.json");
+        if (path is null)
+            return;
+        try
+        {
+            SettingsService.WriteTo(_settings, path);
+            _notify(Loc.F("Nastavení uloženo do {0}.", path), LogLevel.Success);
+        }
+        catch (Exception ex)
+        {
+            _notify(Loc.F("Nastavení se nepodařilo uložit: {0}", ex.Message), LogLevel.Error);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportSettings()
+    {
+        var file = (await DialogService.PickFilesAsync(Loc.T("Vyberte soubor s nastavením Klenby"))).FirstOrDefault();
+        if (file is null)
+            return;
+        var imported = SettingsService.TryRead(file);
+        if (imported is null)
+        {
+            _notify(Loc.T("Soubor neobsahuje platné nastavení Klenby."), LogLevel.Error);
+            return;
+        }
+
+        _import(imported);
+    }
+
+    [RelayCommand]
+    private void StartOnboarding() => _startOnboarding();
 
     partial void OnDimChanged(double value)
     {
@@ -69,7 +147,7 @@ public partial class AppearanceViewModel : ViewModelBase
     [RelayCommand]
     private async Task UploadBackground()
     {
-        var files = await DialogService.PickFilesAsync("Vyberte obrázek pozadí (JPG, PNG, WEBP)");
+        var files = await DialogService.PickFilesAsync(Loc.T("Vyberte obrázek pozadí (JPG, PNG, WEBP)"));
         var file = files.FirstOrDefault();
         if (file is not null)
             SetCustomBackground(file);
@@ -80,7 +158,7 @@ public partial class AppearanceViewModel : ViewModelBase
         var ext = Path.GetExtension(file).ToLowerInvariant();
         if (!ImageExtensions.Contains(ext))
         {
-            _notify("Podporované formáty pozadí: JPG, PNG, WEBP, BMP.", LogLevel.Warning);
+            _notify(Loc.T("Podporované formáty pozadí: JPG, PNG, WEBP, BMP."), LogLevel.Warning);
             return;
         }
 
@@ -93,7 +171,7 @@ public partial class AppearanceViewModel : ViewModelBase
             if (!TryLoad(target, out var bmp, out var palette))
             {
                 File.Delete(target);
-                _notify("Obrázek se nepodařilo načíst.", LogLevel.Error);
+                _notify(Loc.T("Obrázek se nepodařilo načíst."), LogLevel.Error);
                 return;
             }
 
@@ -102,11 +180,11 @@ public partial class AppearanceViewModel : ViewModelBase
             _settings.CustomBackgroundPath = target;
             _save();
             TryDelete(old);
-            _notify("Pozadí nastaveno a barevné schéma přepočítáno podle obrázku.", LogLevel.Success);
+            _notify(Loc.T("Pozadí nastaveno a barevné schéma přepočítáno podle obrázku."), LogLevel.Success);
         }
         catch (Exception ex)
         {
-            _notify($"Pozadí se nepodařilo nastavit: {ex.Message}", LogLevel.Error);
+            _notify(Loc.F("Pozadí se nepodařilo nastavit: {0}", ex.Message), LogLevel.Error);
         }
     }
 
@@ -119,7 +197,7 @@ public partial class AppearanceViewModel : ViewModelBase
         ApplyDefault();
         _save();
         TryDelete(old);
-        _notify("Obnoven výchozí lesní motiv.", LogLevel.Info);
+        _notify(Loc.T("Obnoven výchozí lesní motiv."), LogLevel.Info);
     }
 
     private void ApplyDefault()
@@ -134,7 +212,7 @@ public partial class AppearanceViewModel : ViewModelBase
         BackgroundImage = bitmap;
         previous?.Dispose();
         IsCustom = isCustom;
-        PaletteName = palette.Name;
+        PaletteName = Loc.T(palette.Name);
         ThemeService.Apply(palette, Dim);
         Swatches.Clear();
         foreach (var s in palette.Swatches)

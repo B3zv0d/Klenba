@@ -15,7 +15,7 @@ Open-source desktopová aplikace pro Windows, která zálohuje projekty, dokumen
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)](#stažení)
 [![License: MIT](https://img.shields.io/badge/licence-MIT-3E7977)](LICENSE)
 
-[Stažení](#stažení) · [Funkce](#funkce) · [Sestavení ze zdrojů](#sestavení-ze-zdrojů) · [Landing page](landing/index.html)
+[Funkce](#funkce) · [Sestavení ze zdrojů](#sestavení-ze-zdrojů) · [Landing page](landing/index.html)
 
 <img src="docs/screenshots/zaloha.jpg" alt="Hlavní okno Klenby" width="100%">
 
@@ -43,7 +43,7 @@ Klenba je kopíruje jen tam, kde je opravdu chcete – a zbytek zálohuje jako o
 <td width="50%" valign="top">
 
 ### Záloha jedním kliknutím
-Připojený disk se rozpozná sám, ukáže se volné místo a záloha se uloží do kořene disku nebo do vámi zvolené složky. Během kopírování vidíte rychlost, ušetřené místo i soubor, který se právě přenáší. Zamčené soubory se přeskočí a zapíšou do logu.
+Připojený disk se rozpozná sám, ukáže se volné místo a záloha se uloží do kořene disku nebo do vámi zvolené složky. Během kopírování vidíte rychlost, ušetřené místo i soubor, který se právě přenáší. Zamčené soubory se přeskočí a zapíšou do logu. Po dokončení disk jedním tlačítkem bezpečně odeberete.
 
 </td>
 <td width="50%"><img src="docs/screenshots/vyber-disku.jpg" alt="Výběr cílového disku a složky"></td>
@@ -78,15 +78,15 @@ Zálohy na připojených discích se najdou samy. Ve stromu vyberete projekty ne
 <tr>
 <td width="50%" valign="top">
 
-### Vlastní pozadí, barvy se přizpůsobí
-Nahrajte obrázek a celé barevné schéma se z něj spočítá – skleněné panely převezmou dominantní odstín a nejživější barva se stane akcentem. Přebarví se i ikona v hlavním panelu. Výchozí mlhavý les vrátíte jedním tlačítkem.
+### Čeština i angličtina, nastavení a vzhled
+Jazyk přepnete za běhu. Zdroje, filtry, výjimky, cílové složky a vzhled si uložíte do souboru a nahrajete na jiném počítači. Z vlastního pozadí se spočítá celé barevné schéma včetně ikony na hlavním panelu; výchozí mlhavý les vrátíte jedním tlačítkem. Při prvním spuštění vás provede průvodce.
 
 </td>
-<td width="50%"><img src="docs/screenshots/vzhled.jpg" alt="Nastavení vzhledu"></td>
+<td width="50%"><img src="docs/screenshots/nastaveni.jpg" alt="Nastavení jazyka, zálohy nastavení a vzhledu"></td>
 </tr>
 </table>
 
-Další obrazovky: [filtry závislostí](docs/screenshots/filtry.jpg) · [log operací](docs/screenshots/logy.jpg) · [širokoúhlý monitor](docs/screenshots/siroky-monitor.jpg)
+Další obrazovky: [průvodce prvním spuštěním](docs/screenshots/onboarding.jpg) · [anglická verze](docs/screenshots/zaloha-en.jpg) · [filtry závislostí](docs/screenshots/filtry.jpg) · [log operací](docs/screenshots/logy.jpg)
 
 ## Bezpečnost
 
@@ -105,11 +105,6 @@ E:\Zalohy\Backup_2026-11-29_14-05-00\
 └── backup_log.txt
 ```
 
-## Stažení
-
-Hotový `Klenba.exe` (jeden soubor, ~46 MB, bez instalace, .NET je uvnitř) najdete v [Releases](https://github.com/B3zv0d/Klenba/releases).
-Podporované systémy: Windows 10 a 11 (x64).
-
 ## Sestavení ze zdrojů
 
 Potřebujete [.NET 10 SDK](https://dotnet.microsoft.com/download).
@@ -117,10 +112,11 @@ Potřebujete [.NET 10 SDK](https://dotnet.microsoft.com/download).
 ```powershell
 git clone https://github.com/B3zv0d/Klenba.git
 cd Klenba
+dotnet build Klenba.slnx
 dotnet run --project Zalohovac
 ```
 
-Samostatný single-file `.exe`:
+Samostatný single-file `.exe` (~46 MB, .NET je uvnitř, Windows 10/11 x64):
 
 ```powershell
 dotnet publish Zalohovac -c Release -o publish

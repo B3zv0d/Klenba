@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using Zalohovac.Services;
+
 namespace Zalohovac.Models;
 
 /// <summary>Plovouci notifikace (toast) vpravo dole. Po uplynuti casu sama zmizi.</summary>
@@ -21,14 +23,14 @@ public partial class ToastItem : ObservableObject
     public string Message { get; }
     public LogLevel Level { get; }
     public TimeSpan Duration { get; }
-    public DateTime Created { get; private set; }
+    public DateTime Created { get; }
 
     public string Title => Level switch
     {
-        LogLevel.Success => "Hotovo",
-        LogLevel.Warning => "Upozornění",
-        LogLevel.Error => "Chyba",
-        _ => "Informace",
+        LogLevel.Success => Loc.T("Hotovo"),
+        LogLevel.Warning => Loc.T("Upozornění"),
+        LogLevel.Error => Loc.T("Chyba"),
+        _ => Loc.T("Informace"),
     };
 
     public bool IsSuccess => Level == LogLevel.Success;
@@ -40,17 +42,8 @@ public partial class ToastItem : ObservableObject
     [ObservableProperty]
     public partial double Remaining { get; set; } = 1;
 
-    /// <summary>Pri najeti mysi se odpocet zastavi.</summary>
-    public bool IsPaused { get; set; }
-
-    public bool Tick(TimeSpan elapsed)
+    public bool Tick()
     {
-        if (IsPaused)
-        {
-            Created += elapsed;
-            return false;
-        }
-
         var left = 1 - (DateTime.UtcNow - Created).TotalMilliseconds / Duration.TotalMilliseconds;
         Remaining = Math.Clamp(left, 0, 1);
         return left <= 0;

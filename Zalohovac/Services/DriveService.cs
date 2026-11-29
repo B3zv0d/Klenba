@@ -22,9 +22,12 @@ public sealed class DriveService
                     continue;
 
                 var label = string.IsNullOrWhiteSpace(d.VolumeLabel)
-                    ? d.DriveType == DriveType.Removable ? "Externí disk" : "Datový disk"
+                    ? d.DriveType == DriveType.Removable ? Loc.T("Externí disk") : Loc.T("Datový disk")
                     : d.VolumeLabel;
-                result.Add(new DriveItem(d.RootDirectory.FullName, label, d.DriveType, d.TotalSize, d.AvailableFreeSpace));
+                var external = d.DriveType == DriveType.Removable || DriveEjector.IsExternal(d.RootDirectory.FullName);
+                if (string.IsNullOrWhiteSpace(d.VolumeLabel) && external)
+                    label = Loc.T("Externí disk");
+                result.Add(new DriveItem(d.RootDirectory.FullName, label, d.DriveType, d.TotalSize, d.AvailableFreeSpace, external));
             }
             catch (Exception)
             {
@@ -34,7 +37,7 @@ public sealed class DriveService
 
         // externi disky nahoru
         return result
-            .OrderBy(d => d.Type == DriveType.Removable ? 0 : d.Type == DriveType.Fixed ? 1 : 2)
+            .OrderBy(d => d.IsExternal ? 0 : d.Type == DriveType.Fixed ? 1 : 2)
             .ThenBy(d => d.RootPath, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }

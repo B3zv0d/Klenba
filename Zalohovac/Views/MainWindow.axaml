@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Zalohovac.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Zalohovac.ViewModels"
@@ -8,7 +9,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="780"
         x:Class="Zalohovac.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Klenba — Zálohování a obnova dat"
+        Title="{l:Tr 'Klenba — Zálohování a obnova dat'}"
         Icon="/Assets/app.ico"
         Width="1240" Height="800" MinWidth="1000" MinHeight="680"
         WindowStartupLocation="CenterScreen"
@@ -182,9 +183,9 @@
       <Setter Property="Background" Value="{DynamicResource SurfaceSolidBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassHoverBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="CornerRadius" Value="6,6,18,18" />
       <Setter Property="Padding" Value="8" />
-      <Setter Property="MaxWidth" Value="640" />
+      <Setter Property="MaxWidth" Value="900" />
       <Setter Property="MaxHeight" Value="560" />
     </Style>
     <Style Selector="Button.drivecard">
@@ -245,20 +246,38 @@
     <Style Selector="Border.railbadge">
       <Setter Property="CornerRadius" Value="999" />
       <Setter Property="Padding" Value="4,0" />
-      <Setter Property="MinWidth" Value="16" />
-      <Setter Property="Height" Value="16" />
+      <Setter Property="MinWidth" Value="17" />
+      <Setter Property="Height" Value="15" />
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="VerticalAlignment" Value="Top" />
-      <Setter Property="Margin" Value="0,-3,-3,0" />
+      <Setter Property="Margin" Value="0,2,1,0" />
       <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="BoxShadow" Value="0 2 6 0 #66000000" />
     </Style>
     <Style Selector="Border.railbadge > TextBlock">
       <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="9" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!-- Tecky kroku onboardingu -->
+    <Style Selector="Border.stepdot">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Background" Value="{DynamicResource BorderGlassHoverBrush}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Width" Duration="0:0:0.25" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.stepdot.active">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
   </Window.Styles>
 
   <Panel>
@@ -277,8 +296,8 @@
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Path Data="{StaticResource LogoKlenba}" Fill="{DynamicResource AccentBrush}" Stretch="Uniform"
                 Width="13" Height="13" VerticalAlignment="Center" />
-          <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="Klenba" VerticalAlignment="Center" />
-          <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Text="Zálohování a obnova dat" VerticalAlignment="Center" />
+          <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{l:Tr 'Klenba'}" VerticalAlignment="Center" />
+          <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Text="{l:Tr 'Zálohování a obnova dat'}" VerticalAlignment="Center" />
         </StackPanel>
       </Border>
 
@@ -298,27 +317,28 @@
                       Width="24" Height="24" Margin="0,0,0,1" />
               </Border>
               <StackPanel VerticalAlignment="Center" Spacing="3">
-                <TextBlock Classes="h1" VerticalAlignment="Center" Text="Klenba" />
+                <TextBlock Classes="h1" VerticalAlignment="Center" Text="{l:Tr 'Klenba'}" />
                 <TextBlock Classes="mono muted" FontSize="11" Text="{Binding UserProfilePath}" />
               </StackPanel>
             </StackPanel>
 
             <!-- Disk: tlacitko s panelem vyberu + stav -->
-            <Border Grid.Column="1" Classes="glass-input" CornerRadius="16" Padding="4" Margin="22,0"
+            <Border x:Name="DrivePill" Grid.Column="1" Classes="glass-input" CornerRadius="16" Padding="4" Margin="22,0"
                     MaxWidth="780" HorizontalAlignment="Stretch">
               <Grid ColumnDefinitions="*,Auto">
                 <Button x:Name="DriveButton" Classes="drivepicker" IsEnabled="{Binding CanChangeDrive}"
-                        ToolTip.Tip="Vybrat cílový disk zálohy">
+                        ToolTip.Tip="{l:Tr 'Vybrat cílový disk zálohy'}">
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="drivemenu">
-                      <StackPanel Width="500" Spacing="4">
+                      <StackPanel MinWidth="440" Spacing="4">
                         <Grid ColumnDefinitions="*,Auto" Margin="10,6,6,8">
                           <StackPanel Spacing="1">
-                            <TextBlock Classes="overline" Text="CÍLOVÝ DISK" />
-                            <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
-                                       Text="{Binding DriveCount, StringFormat='Připojené disky: {0}'}" />
+                            <TextBlock Classes="overline" Text="{l:Tr 'CÍLOVÝ DISK'}" />
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
+                              <Run Text="{l:Tr 'Připojené disky:'}" /><Run Text=" " /><Run Text="{Binding DriveCount}" />
+                            </TextBlock>
                           </StackPanel>
-                          <Button Grid.Column="1" Classes="flat" Command="{Binding RefreshDrivesCommand}" ToolTip.Tip="Znovu vyhledat disky">
+                          <Button Grid.Column="1" Classes="flat" Command="{Binding RefreshDrivesCommand}" ToolTip.Tip="{l:Tr 'Znovu vyhledat disky'}">
                             <c:StrokeIcon Data="{StaticResource IconRefresh}" />
                           </Button>
                         </Grid>
@@ -326,9 +346,7 @@
                         <ItemsControl ItemsSource="{Binding Drives}">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="m:DriveItem">
-                              <Button Classes="drivecard" Classes.selected="{Binding IsSelected}" Click="OnDriveChosen"
-                                      Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SelectDriveCommand}"
-                                      CommandParameter="{Binding}">
+                              <Button Classes="drivecard" Classes.selected="{Binding IsSelected}" Click="OnDriveCardClick">
                                 <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                   <Border Classes="driveicon" Classes.usb="{Binding IsRemovable}">
                                     <c:StrokeIcon Data="{StaticResource IconDrive}" Width="17" Height="17" />
@@ -357,21 +375,21 @@
                         </ItemsControl>
 
                         <TextBlock IsVisible="{Binding !HasDrive}" Margin="10,4" Classes="caption" TextWrapping="Wrap"
-                                   Text="Nebyl nalezen žádný cílový disk. Připojte externí HDD; systémový disk se jako cíl nenabízí." />
+                                   Text="{l:Tr 'Nebyl nalezen žádný cílový disk. Připojte externí HDD; systémový disk se jako cíl nenabízí.'}" />
 
                         <!-- Cilova slozka na zvolenem disku -->
                         <Border Margin="0,6,0,0" Padding="12,10" CornerRadius="13" Background="{DynamicResource SurfaceInputBrush}"
                                 BorderBrush="{DynamicResource BorderGlassSubtleBrush}" BorderThickness="1" IsVisible="{Binding HasDrive}">
                           <Grid ColumnDefinitions="Auto,*,Auto">
-                            <c:StrokeIcon Data="{StaticResource IconTarget}" Foreground="{DynamicResource AccentMistBrush}" VerticalAlignment="Center" />
+                            <c:StrokeIcon Data="{StaticResource IconFolderTarget}" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Margin="10,0" Spacing="1" VerticalAlignment="Center">
-                              <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Text="Zálohy se uloží do" />
+                              <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Text="{l:Tr 'Zálohy se uloží do'}" />
                               <TextBlock Classes="mono" FontSize="11.5" Text="{Binding TargetFolderDisplay}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                            <Button Grid.Column="2" Classes="ghost" Padding="10,5" Command="{Binding ChooseTargetFolderCommand}" Click="OnDriveChosen">
+                            <Button Grid.Column="2" Classes="ghost" Padding="10,5" Click="OnChangeTargetClick">
                               <StackPanel Orientation="Horizontal" Spacing="6">
                                 <c:StrokeIcon Data="{StaticResource IconFolderOpen}" Width="14" Height="14" />
-                                <TextBlock Text="Změnit složku" VerticalAlignment="Center" />
+                                <TextBlock Text="{l:Tr 'Změnit složku'}" VerticalAlignment="Center" />
                               </StackPanel>
                             </Button>
                           </Grid>
@@ -396,7 +414,7 @@
                                      Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                           <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="12,0,0,0">
                             <TextBlock Classes="mono" FontSize="12.5" FontWeight="SemiBold" Text="{Binding SelectedDrive.FreeShortText, FallbackValue=''}" />
-                            <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Text="volných" VerticalAlignment="Center" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Text="{l:Tr 'volných'}" VerticalAlignment="Center" />
                           </StackPanel>
                         </Grid>
                         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,7,0,0">
@@ -413,8 +431,8 @@
                         <c:StrokeIcon Data="{StaticResource IconDrive}" Width="18" Height="18" />
                       </Border>
                       <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="1">
-                        <TextBlock FontWeight="SemiBold" FontSize="13" Text="Žádný cílový disk" />
-                        <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Text="Připojte externí HDD nebo SSD" />
+                        <TextBlock FontWeight="SemiBold" FontSize="13" Text="{l:Tr 'Žádný cílový disk'}" />
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Text="{l:Tr 'Připojte externí HDD nebo SSD'}" />
                       </StackPanel>
                       <c:StrokeIcon Grid.Column="2" Data="{StaticResource IconChevronDown}" Width="14" Height="14"
                                     Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -437,10 +455,14 @@
                     </StackPanel>
                     <Rectangle Width="1" Height="26" Fill="{DynamicResource DividerBrush}" VerticalAlignment="Center" />
                     <Button Classes="flat" Margin="4,0,0,0" Command="{Binding OpenDriveCommand}" IsEnabled="{Binding HasDrive}"
-                            ToolTip.Tip="Otevřít cílovou složku v Průzkumníku">
+                            ToolTip.Tip="{l:Tr 'Otevřít cílovou složku v Průzkumníku'}">
                       <c:StrokeIcon Data="{StaticResource IconFolderOpen}" />
                     </Button>
-                    <Button Classes="flat" Command="{Binding RefreshDrivesCommand}" ToolTip.Tip="Znovu vyhledat připojené disky">
+                    <Button Classes="flat" Command="{Binding EjectDriveCommand}" IsEnabled="{Binding !IsEjecting}"
+                            IsVisible="{Binding SelectedDrive.CanEject, FallbackValue=False}" ToolTip.Tip="{l:Tr 'Bezpečně odebrat disk'}">
+                      <c:StrokeIcon Data="{StaticResource IconEject}" />
+                    </Button>
+                    <Button Classes="flat" Command="{Binding RefreshDrivesCommand}" ToolTip.Tip="{l:Tr 'Znovu vyhledat připojené disky'}">
                       <c:StrokeIcon Data="{StaticResource IconRefresh}" />
                     </Button>
                   </StackPanel>
@@ -468,34 +490,33 @@
               <StackPanel Spacing="8">
                 <Button Classes="rail" Classes.active="{Binding IsBackupPage}"
                         Command="{Binding NavigateCommand}" CommandParameter="backup"
-                        ToolTip.Tip="Zálohování dat" ToolTip.Placement="Right">
+                        ToolTip.Tip="{l:Tr 'Zálohování dat'}" ToolTip.Placement="Right">
                   <c:StrokeIcon Data="{StaticResource IconNavBackup}" Width="20" Height="20" StrokeThickness="1.7" />
                 </Button>
                 <Button Classes="rail" Classes.active="{Binding IsRestorePage}"
                         Command="{Binding NavigateCommand}" CommandParameter="restore"
-                        ToolTip.Tip="Selektivní obnova (Restore)" ToolTip.Placement="Right">
+                        ToolTip.Tip="{l:Tr 'Selektivní obnova (Restore)'}" ToolTip.Placement="Right">
                   <c:StrokeIcon Data="{StaticResource IconNavRestore}" Width="20" Height="20" StrokeThickness="1.7" />
                 </Button>
                 <Rectangle Height="1" Margin="10,0" Fill="{DynamicResource DividerBrush}" />
                 <Button Classes="rail" Classes.active="{Binding IsExplorerPage}"
                         Command="{Binding NavigateCommand}" CommandParameter="explorer"
-                        ToolTip.Tip="Explorer tech dependencies" ToolTip.Placement="Right">
+                        ToolTip.Tip="{l:Tr 'Explorer tech dependencies'}" ToolTip.Placement="Right">
                   <c:StrokeIcon Data="{StaticResource IconLayers}" Width="20" Height="20" StrokeThickness="1.7" />
                 </Button>
                 <Button Classes="rail" Classes.active="{Binding IsFiltersPage}"
                         Command="{Binding NavigateCommand}" CommandParameter="filters"
-                        ToolTip.Tip="Filtry dependencies" ToolTip.Placement="Right">
+                        ToolTip.Tip="{l:Tr 'Filtry dependencies'}" ToolTip.Placement="Right">
                   <Panel Width="46" Height="46">
                     <c:StrokeIcon Data="{StaticResource IconNavFilters}" Width="20" Height="20" StrokeThickness="1.7" />
-                    <Border Classes="railbadge" Background="{DynamicResource SurfaceSolidBrush}"
-                            BorderBrush="{DynamicResource AccentSoftBrush}" BorderThickness="1">
-                      <TextBlock Text="{Binding Filters.FilterCount}" Foreground="{DynamicResource AccentBrush}" />
+                    <Border Classes="railbadge" Background="{DynamicResource AccentBrush}">
+                      <TextBlock Text="{Binding Filters.FilterCount}" Foreground="{DynamicResource AccentTextOnBrush}" />
                     </Border>
                   </Panel>
                 </Button>
                 <Button Classes="rail" Classes.active="{Binding IsLogsPage}"
                         Command="{Binding NavigateCommand}" CommandParameter="logs"
-                        ToolTip.Tip="Logy a přeskočené soubory" ToolTip.Placement="Right">
+                        ToolTip.Tip="{l:Tr 'Logy a přeskočené soubory'}" ToolTip.Placement="Right">
                   <Panel Width="46" Height="46">
                     <c:StrokeIcon Data="{StaticResource IconNavLogs}" Width="20" Height="20" StrokeThickness="1.7" />
                     <Border Classes="railbadge" Background="{DynamicResource WarningBrush}"
@@ -510,8 +531,8 @@
             <Border Grid.Row="2" Classes="glass-pill" Padding="6" HorizontalAlignment="Center">
               <Button Classes="rail" Classes.active="{Binding IsAppearancePage}"
                       Command="{Binding NavigateCommand}" CommandParameter="appearance"
-                      ToolTip.Tip="Vzhled a vlastní pozadí" ToolTip.Placement="Right">
-                <c:StrokeIcon Data="{StaticResource IconPalette}" Width="20" Height="20" StrokeThickness="1.7" />
+                      ToolTip.Tip="{l:Tr 'Vzhled a nastavení'}" ToolTip.Placement="Right">
+                <c:StrokeIcon Data="{StaticResource IconSettings}" Width="20" Height="20" StrokeThickness="1.6" />
               </Button>
             </Border>
           </Grid>
@@ -522,6 +543,148 @@
         </Grid>
       </Grid>
     </Grid>
+
+    <!-- ====== Onboarding: pruvodce prvnim spustenim ====== -->
+    <Panel IsVisible="{Binding IsOnboardingVisible}" ZIndex="40">
+      <Border Background="#B3050F10" />
+      <Border Classes="glass-main" Width="640" MaxHeight="640" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="{DynamicResource SurfaceSolidBrush}" Padding="28,24" BoxShadow="0 40 90 -20 #CC000000">
+        <DockPanel>
+          <!-- hlavicka: logo + krok + tecky -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,22">
+            <Border Width="40" Height="40" CornerRadius="13" Background="{DynamicResource BgTealBrush}"
+                    BorderBrush="{DynamicResource AccentSoftBrush}" BorderThickness="1">
+              <Path Data="{StaticResource LogoKlenba}" Fill="{DynamicResource AccentBrush}" Stretch="Uniform" Width="22" Height="22" />
+            </Border>
+            <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Classes="mono muted" FontSize="11.5" Text="{Binding OnboardingStepText}" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Border Classes="stepdot" Classes.active="{Binding IsStep0}" />
+              <Border Classes="stepdot" Classes.active="{Binding IsStep1}" />
+              <Border Classes="stepdot" Classes.active="{Binding IsStep2}" />
+              <Border Classes="stepdot" Classes.active="{Binding IsStep3}" />
+            </StackPanel>
+          </Grid>
+
+          <!-- paticka: navigace -->
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,24,0,0">
+            <Button Classes="ghost" Content="{l:Tr 'Přeskočit'}" Command="{Binding FinishOnboardingCommand}" />
+            <Button Grid.Column="2" Classes="tile" Margin="0,0,10,0" Content="{l:Tr 'Zpět'}"
+                    IsVisible="{Binding CanGoBack}" Command="{Binding OnboardingBackCommand}" />
+            <Button Grid.Column="3" Classes="primary" MinWidth="130" Command="{Binding OnboardingNextCommand}">
+              <TextBlock Text="{Binding OnboardingNextText}" HorizontalAlignment="Center" />
+            </Button>
+          </Grid>
+
+          <Panel>
+            <!-- 1: uvitani + jazyk -->
+            <StackPanel Spacing="14" IsVisible="{Binding IsStep0}">
+              <TextBlock Classes="h1" FontSize="28" Text="{l:Tr 'Vítejte v Klenbě'}" />
+              <TextBlock Classes="caption" FontSize="13.5" TextWrapping="Wrap"
+                         Text="{l:Tr 'Záloha, která drží celý systém. Za minutu vás provedeme tím nejdůležitějším.'}" />
+              <TextBlock Classes="h3" Margin="0,8,0,0" Text="{l:Tr 'Vyberte jazyk'}" />
+              <Grid ColumnDefinitions="*,*">
+                <Button Classes="option" Classes.selected="{Binding IsCzech}" Margin="0,0,5,0" Command="{Binding SetLanguageCommand}" CommandParameter="cs">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="option-icon"><TextBlock Text="CZ" Classes="mono" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                    <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold" Text="Čeština" />
+                    <Panel Grid.Column="2" VerticalAlignment="Center"><Ellipse Classes="radio-ring" /><Ellipse Classes="radio-dot" /></Panel>
+                  </Grid>
+                </Button>
+                <Button Grid.Column="1" Classes="option" Classes.selected="{Binding IsEnglish}" Margin="5,0,0,0" Command="{Binding SetLanguageCommand}" CommandParameter="en">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="option-icon"><TextBlock Text="EN" Classes="mono" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                    <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold" Text="English" />
+                    <Panel Grid.Column="2" VerticalAlignment="Center"><Ellipse Classes="radio-ring" /><Ellipse Classes="radio-dot" /></Panel>
+                  </Grid>
+                </Button>
+              </Grid>
+            </StackPanel>
+
+            <!-- 2: cilovy disk -->
+            <StackPanel Spacing="12" IsVisible="{Binding IsStep1}">
+              <TextBlock Classes="h1" FontSize="26" Text="{l:Tr 'Cílový disk'}" />
+              <TextBlock Classes="caption" FontSize="13" TextWrapping="Wrap"
+                         Text="{l:Tr 'Připojte externí disk a vyberte ho. Zálohy se uloží do jeho kořene nebo do složky, kterou zvolíte.'}" />
+              <ScrollViewer MaxHeight="230">
+                <ItemsControl ItemsSource="{Binding Drives}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:DriveItem">
+                      <Button Classes="drivecard" Classes.selected="{Binding IsSelected}"
+                              Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SelectDriveCommand}"
+                              CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                          <Border Classes="driveicon" Classes.usb="{Binding IsRemovable}">
+                            <c:StrokeIcon Data="{StaticResource IconDrive}" Width="17" Height="17" />
+                          </Border>
+                          <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding Letter}" Classes="mono" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" />
+                              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13" />
+                            </StackPanel>
+                            <ProgressBar Classes="forest thin" Value="{Binding UsedPercent}" />
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Classes="mono" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" Text="{Binding FreeText}" />
+                          <Panel Grid.Column="3" Width="22" VerticalAlignment="Center">
+                            <Border Classes="check" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AccentBrush}">
+                              <c:StrokeIcon Data="{StaticResource IconCheck}" Width="12" Height="12" StrokeThickness="2.2" Foreground="{DynamicResource AccentTextOnBrush}" />
+                            </Border>
+                          </Panel>
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <TextBlock IsVisible="{Binding !HasDrive}" Classes="caption" TextWrapping="Wrap"
+                         Text="{l:Tr 'Žádný disk není připojený. Můžete ho připojit i později.'}" />
+              <Border Padding="12,10" CornerRadius="13" Background="{DynamicResource SurfaceInputBrush}"
+                      BorderBrush="{DynamicResource BorderGlassSubtleBrush}" BorderThickness="1" IsVisible="{Binding HasDrive}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <c:StrokeIcon Data="{StaticResource IconFolderTarget}" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Margin="10,0" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Text="{l:Tr 'Zálohy se uloží do'}" />
+                    <TextBlock Classes="mono" FontSize="11.5" Text="{Binding TargetFolderDisplay}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="ghost" Command="{Binding ChooseTargetFolderCommand}" Content="{l:Tr 'Změnit složku'}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+
+            <!-- 3: co zalohovat -->
+            <StackPanel Spacing="14" IsVisible="{Binding IsStep2}">
+              <TextBlock Classes="h1" FontSize="26" Text="{l:Tr 'Co zálohovat'}" />
+              <TextBlock Classes="caption" FontSize="13" TextWrapping="Wrap"
+                         Text="{l:Tr 'Výchozí složky jsou připravené: projekty, dokumenty, obrázky i konfigurace. Závislosti jako node_modules nebo bin se přeskočí.'}" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Classes="stat"><StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:StrokeIcon Data="{StaticResource IconFolderOpen}" Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Classes="stat-value" Margin="0" Text="{Binding OnboardingSourcesText}" VerticalAlignment="Center" />
+                </StackPanel></Border>
+                <Border Classes="stat"><StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:StrokeIcon Data="{StaticResource IconLayers}" Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Classes="stat-value" Margin="0" Text="{Binding OnboardingFiltersText}" VerticalAlignment="Center" />
+                </StackPanel></Border>
+              </StackPanel>
+              <TextBlock Classes="caption" FontSize="13" TextWrapping="Wrap"
+                         Text="{l:Tr 'Složky můžete přidat, procházet a v exploreru závislostí rozhodnout, co se kopíruje.'}" />
+            </StackPanel>
+
+            <!-- 4: hotovo -->
+            <StackPanel Spacing="14" IsVisible="{Binding IsStep3}">
+              <Border Width="56" Height="56" CornerRadius="18" HorizontalAlignment="Left" Background="{DynamicResource SuccessTintBrush}"
+                      BorderBrush="#594CC38A" BorderThickness="1">
+                <c:StrokeIcon Data="{StaticResource IconCheck}" Width="26" Height="26" StrokeThickness="2.4" Foreground="{DynamicResource SuccessBrush}" />
+              </Border>
+              <TextBlock Classes="h1" FontSize="26" Text="{l:Tr 'Hotovo, můžete začít'}" />
+              <TextBlock Classes="caption" FontSize="13" TextWrapping="Wrap"
+                         Text="{l:Tr 'Spusťte zálohu tlačítkem vpravo nahoře. Po přeinstalaci Windows vrátíte data na záložce Obnova.'}" />
+              <TextBlock Classes="caption" FontSize="13" TextWrapping="Wrap"
+                         Text="{l:Tr 'Vzhled si upravíte v Nastavení, včetně vlastního pozadí.'}" />
+            </StackPanel>
+          </Panel>
+        </DockPanel>
+      </Border>
+    </Panel>
 
     <!-- ====== Toast notifikace (vpravo dole, nad obsahem) ====== -->
     <ItemsControl ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
@@ -548,7 +711,7 @@
                   <TextBlock Classes="toasttitle" FontSize="13" FontWeight="SemiBold" Text="{Binding Title}" />
                   <TextBlock FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Text="{Binding Message}" />
                 </StackPanel>
-                <Button Grid.Column="2" Classes="icon small" VerticalAlignment="Top" ToolTip.Tip="Zavřít"
+                <Button Grid.Column="2" Classes="icon small" VerticalAlignment="Top" ToolTip.Tip="{l:Tr 'Zavřít'}"
                         Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).DismissToastCommand}"
                         CommandParameter="{Binding}">
                   <c:StrokeIcon Data="{StaticResource IconClose}" Width="12" Height="12" />

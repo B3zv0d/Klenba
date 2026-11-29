@@ -21,7 +21,7 @@ public partial class RestoreNode : ObservableObject
     private RestoreNode(Action onChanged)
     {
         _onChanged = onChanged;
-        Name = "Načítání…";
+        Name = Loc.T("Načítání…");
         BackupPath = OriginalPath = string.Empty;
         IsPlaceholder = true;
         _childrenLoaded = true;

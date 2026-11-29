@@ -42,7 +42,7 @@ public partial class DependencyExplorerViewModel : ViewModelBase
     public partial bool IsScanning { get; set; }
 
     public bool IsIdle => !IsScanning;
-    public string ScanButtonText => IsScanning ? "Zastavit" : HasScanned ? "Prohledat znovu" : "Prohledat zdroje";
+    public string ScanButtonText => IsScanning ? Loc.T("Zastavit") : HasScanned ? Loc.T("Prohledat znovu") : Loc.T("Prohledat zdroje");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ScanButtonText), nameof(ShowIntro))]
@@ -50,7 +50,7 @@ public partial class DependencyExplorerViewModel : ViewModelBase
 
     public bool ShowIntro => !HasScanned && !IsScanning;
 
-    [ObservableProperty] public partial string ScanStatus { get; set; } = "Zatím neprohledáno – spusťte prohledání zdrojových složek.";
+    [ObservableProperty] public partial string ScanStatus { get; set; } = Loc.T("Zatím neprohledáno – spusťte prohledání zdrojových složek.");
 
     [ObservableProperty]
     public partial bool ShowOnlyFound { get; set; } = true;
@@ -76,7 +76,7 @@ public partial class DependencyExplorerViewModel : ViewModelBase
         var sources = _sources();
         if (sources.Count == 0)
         {
-            _notify("Nejsou k dispozici žádné existující zdrojové složky k prohledání.", LogLevel.Warning);
+            _notify(Loc.T("Nejsou k dispozici žádné existující zdrojové složky k prohledání."), LogLevel.Warning);
             return;
         }
 
@@ -88,20 +88,27 @@ public partial class DependencyExplorerViewModel : ViewModelBase
             if (!IsScanning)
                 return;
             ScanStatus = p.Measured == 0
-                ? $"Procházím složky… {Format.Count(p.DirectoriesVisited)} prohledáno, nalezeno {Format.Count(p.HitsFound)}"
-                : $"Měřím velikosti… {Format.Count(p.Measured)} / {Format.Count(p.HitsFound)}";
+                ? Loc.F("Procházím složky… {0} prohledáno, nalezeno {1}", Format.Count(p.DirectoriesVisited), Format.Count(p.HitsFound))
+                : Loc.F("Měřím velikosti… {0} / {1}", Format.Count(p.Measured), Format.Count(p.HitsFound));
         });
 
         try
         {
-            var hits = await DependencyScanner.ScanAsync(sources, names, progress, _scanCts.Token);
+            var token = _scanCts.Token;
+            var hits = await DependencyScanner.ScanAsync(sources, names, progress, token);
+            if (token.IsCancellationRequested)
+            {
+                ScanStatus = Loc.T("Prohledávání zastaveno.");
+                return;
+            }
+
             HasScanned = true;
             BuildCatalog(hits);
-            ScanStatus = $"Nalezeno {Format.Count(hits.Count)} složek závislostí v {sources.Count} zdrojích · {DateTime.Now:HH:mm}";
+            ScanStatus = Loc.F("Nalezeno {0} složek závislostí v {1} zdrojích · {2:HH:mm}", Format.Count(hits.Count), sources.Count, DateTime.Now);
         }
         catch (OperationCanceledException)
         {
-            ScanStatus = "Prohledávání zastaveno.";
+            ScanStatus = Loc.T("Prohledávání zastaveno.");
         }
         finally
         {
@@ -120,7 +127,7 @@ public partial class DependencyExplorerViewModel : ViewModelBase
         Updating = false;
         _filters.CommitOverrides();
         RefreshAll();
-        _notify("Výjimky jednotlivých složek byly zrušeny – platí jen pravidla podle názvu.", LogLevel.Info);
+        _notify(Loc.T("Výjimky jednotlivých složek byly zrušeny – platí jen pravidla podle názvu."), LogLevel.Info);
     }
 
     private void BuildCatalog(IReadOnlyList<DependencyHit> hits)
@@ -146,9 +153,9 @@ public partial class DependencyExplorerViewModel : ViewModelBase
         var custom = _filters.Filters.Where(f => !known.Contains(f)).ToList();
         if (custom.Count > 0)
         {
-            var group = new DepGroupNode(this, "Vlastní filtry", FileIconResolver.ResolveFolder("custom", false));
+            var group = new DepGroupNode(this, Loc.T("Vlastní filtry"), FileIconResolver.ResolveFolder("custom", false));
             foreach (var name in custom)
-                group.Rules.Add(new DepRuleNode(this, group, name, "Vlastní pravidlo ze záložky Filtry",
+                group.Rules.Add(new DepRuleNode(this, group, name, Loc.T("Vlastní pravidlo ze záložky Filtry"),
                     byName.TryGetValue(name, out var list) ? list : []));
             _allGroups.Add(group);
         }
@@ -175,6 +182,14 @@ public partial class DependencyExplorerViewModel : ViewModelBase
         }
     }
 
+    public void RefreshTexts()
+    {
+        if (!HasScanned && !IsScanning)
+            ScanStatus = Loc.T("Zatím neprohledáno – spusťte prohledání zdrojových složek.");
+        OnPropertyChanged(nameof(ScanButtonText));
+        RefreshAll();
+    }
+
     internal void RefreshAll()
     {
         foreach (var g in _allGroups)
@@ -197,14 +212,16 @@ public partial class DepGroupNode : ObservableObject
 {
     private readonly DependencyExplorerViewModel _owner;
 
+    private readonly string _name;
+
     public DepGroupNode(DependencyExplorerViewModel owner, string name, FileIconInfo icon)
     {
         _owner = owner;
-        Name = name;
+        _name = name;
         Icon = icon;
     }
 
-    public string Name { get; }
+    public string Name => Loc.T(_name);
     public FileIconInfo Icon { get; }
     public ObservableCollection<DepRuleNode> Rules { get; } = [];
 
@@ -223,7 +240,7 @@ public partial class DepGroupNode : ObservableObject
 
     public int HitCount => Rules.Sum(r => r.Hits.Count);
     public long TotalBytes => Rules.Sum(r => r.TotalBytes);
-    public string SummaryText => HitCount == 0 ? "nenalezeno" : $"{Format.Count(HitCount)}× · {Format.Bytes(TotalBytes)}";
+    public string SummaryText => HitCount == 0 ? Loc.T("nenalezeno") : $"{Format.Count(HitCount)}× · {Format.Bytes(TotalBytes)}";
 
     [ObservableProperty] public partial bool IsExpanded { get; set; } = true;
 
@@ -254,6 +271,7 @@ public partial class DepGroupNode : ObservableObject
             r.Refresh();
         OnPropertyChanged(nameof(IsSkipped));
         OnPropertyChanged(nameof(SummaryText));
+        OnPropertyChanged(nameof(Name));
     }
 }
 
@@ -262,26 +280,28 @@ public partial class DepRuleNode : ObservableObject
 {
     private readonly DependencyExplorerViewModel _owner;
 
+    private readonly string _description;
+
     public DepRuleNode(DependencyExplorerViewModel owner, DepGroupNode group, string name, string description, IReadOnlyList<DependencyHit> hits)
     {
         _owner = owner;
         Group = group;
         Name = name;
-        Description = description;
+        _description = description;
         foreach (var h in hits.OrderByDescending(h => h.SizeBytes))
             Hits.Add(new DepHitNode(owner, this, h));
     }
 
     public DepGroupNode Group { get; }
     public string Name { get; }
-    public string Description { get; }
+    public string Description => Loc.T(_description);
     public ObservableCollection<DepHitNode> Hits { get; } = [];
     public FileIconInfo Icon => FileIconResolver.ResolveFolder(Name, false);
 
     public bool RuleActive => _owner.Filters.IsRuleActive(Name);
     public long TotalBytes => Hits.Sum(h => h.Hit.SizeBytes);
     public bool HasHits => Hits.Count > 0;
-    public string SummaryText => Hits.Count == 0 ? "nenalezeno" : $"{Format.Count(Hits.Count)}× · {Format.Bytes(TotalBytes)}";
+    public string SummaryText => Hits.Count == 0 ? Loc.T("nenalezeno") : $"{Format.Count(Hits.Count)}× · {Format.Bytes(TotalBytes)}";
 
     [ObservableProperty] public partial bool IsExpanded { get; set; }
 
@@ -322,6 +342,8 @@ public partial class DepRuleNode : ObservableObject
             h.Refresh();
         OnPropertyChanged(nameof(IsSkipped));
         OnPropertyChanged(nameof(RuleActive));
+        OnPropertyChanged(nameof(Description));
+        OnPropertyChanged(nameof(SummaryText));
     }
 }
 
@@ -342,11 +364,11 @@ public partial class DepHitNode : ObservableObject
     public string RelativePath => Hit.RelativePath;
     public string ProjectName => Hit.ProjectName;
     public string SizeText => Format.Bytes(Hit.SizeBytes);
-    public string FilesText => $"{Format.Count(Hit.FileCount)} souborů";
+    public string FilesText => Loc.F("{0} souborů", Format.Count(Hit.FileCount));
     public FileIconInfo Icon => FileIconResolver.ResolveFolder(Path.GetDirectoryName(Hit.FullPath), detectProject: true);
 
     public bool IsException => _owner.Filters.GetOverride(Hit.FullPath) is not null;
-    public string StateText => IsSkipped ? (IsException ? "přeskočit · výjimka" : "přeskočit") : (IsException ? "zálohovat · výjimka" : "zálohovat");
+    public string StateText => IsSkipped ? (IsException ? Loc.T("přeskočit · výjimka") : Loc.T("přeskočit")) : (IsException ? Loc.T("zálohovat · výjimka") : Loc.T("zálohovat"));
 
     /// <summary>Preskocit tuto slozku pri zaloze?</summary>
     public bool IsSkipped

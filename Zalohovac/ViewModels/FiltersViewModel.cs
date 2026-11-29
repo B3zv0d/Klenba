@@ -147,15 +147,15 @@ public partial class FiltersViewModel : ViewModelBase
         new("JSON", ".json .jsonl", FileIconResolver.ResolveFile("a.json")),
         new("Env", ".env .env.*", FileIconResolver.ResolveFile(".env")),
         new("Git", ".gitconfig .gitignore", FileIconResolver.ResolveFile(".gitconfig")),
-        new("SSH klíče", "id_ed25519 *.pub", FileIconResolver.ResolveFile("id_ed25519")),
-        new("Databáze", ".sql .db .sqlite", FileIconResolver.ResolveFile("a.sql")),
+        new(Loc.T("SSH klíče"), "id_ed25519 *.pub", FileIconResolver.ResolveFile("id_ed25519")),
+        new(Loc.T("Databáze"), ".sql .db .sqlite", FileIconResolver.ResolveFile("a.sql")),
         new("Markdown / text", ".md .txt", FileIconResolver.ResolveFile("a.md")),
         new("PDF", ".pdf", FileIconResolver.ResolveFile("a.pdf")),
         new("Office", ".docx .xlsx .pptx", FileIconResolver.ResolveFile("a.docx")),
-        new("Obrázky", ".png .jpg .webp .svg", FileIconResolver.ResolveFile("a.png")),
+        new(Loc.T("Obrázky"), ".png .jpg .webp .svg", FileIconResolver.ResolveFile("a.png")),
         new("Audio", ".mp3 .wav .flac", FileIconResolver.ResolveFile("a.mp3")),
-        new("Archivy", ".zip .7z .rar", FileIconResolver.ResolveFile("a.zip")),
-        new("Ostatní", "*", FileIconResolver.ResolveFile("a.xyz")),
+        new(Loc.T("Archivy"), ".zip .7z .rar", FileIconResolver.ResolveFile("a.zip")),
+        new(Loc.T("Ostatní"), "*", FileIconResolver.ResolveFile("a.xyz")),
     ];
 
     private bool CanAddFilter() => !string.IsNullOrWhiteSpace(NewFilter);
@@ -169,25 +169,25 @@ public partial class FiltersViewModel : ViewModelBase
 
         if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
-            _notify($"Název „{name}“ obsahuje neplatné znaky.", LogLevel.Warning);
+            _notify(Loc.F("Název „{0}“ obsahuje neplatné znaky.", name), LogLevel.Warning);
             return;
         }
 
         if (IgnoreRules.IsProtected(name))
         {
-            _notify($"„{name}“ je chráněná položka a nelze ji ignorovat.", LogLevel.Warning);
+            _notify(Loc.F("„{0}“ je chráněná položka a nelze ji ignorovat.", name), LogLevel.Warning);
             return;
         }
 
         if (Filters.Any(f => f.Equals(name, StringComparison.OrdinalIgnoreCase)))
         {
-            _notify($"Filtr „{name}“ už v seznamu je.", LogLevel.Info);
+            _notify(Loc.F("Filtr „{0}“ už v seznamu je.", name), LogLevel.Info);
             return;
         }
 
         Filters.Add(name);
         NewFilter = string.Empty;
-        _notify($"Složky „{name}“ se budou při záloze přeskakovat.", LogLevel.Success);
+        _notify(Loc.F("Složky „{0}“ se budou při záloze přeskakovat.", name), LogLevel.Success);
     }
 
     [RelayCommand]
@@ -203,6 +203,6 @@ public partial class FiltersViewModel : ViewModelBase
         Filters.Clear();
         foreach (var f in AppSettings.DefaultIgnoredFolders)
             Filters.Add(f);
-        _notify("Obnoveny výchozí filtry dependencies.", LogLevel.Info);
+        _notify(Loc.T("Obnoveny výchozí filtry dependencies."), LogLevel.Info);
     }
 }

@@ -64,7 +64,8 @@ public sealed class BackupService
 
         while (stack.Count > 0)
         {
-            ct.ThrowIfCancellationRequested();
+            if (ct.IsCancellationRequested)
+                break;
             var dir = stack.Pop();
             IEnumerable<FileSystemInfo> entries;
             try
@@ -88,7 +89,7 @@ public sealed class BackupService
                     }
                 }
             }
-            catch (Exception) when (!ct.IsCancellationRequested)
+            catch (Exception)
             {
                 // nepristupna slozka
             }
@@ -158,7 +159,7 @@ public sealed class BackupService
         try
         {
             Directory.CreateDirectory(backupRoot);
-            Log(LogLevel.Info, $"Zahájena záloha do {backupRoot}");
+            Log(LogLevel.Info, Loc.F("Zahájena záloha do {0}", backupRoot));
 
             // ---------- 1. Analyza zdroju ----------
             var lastScanReport = Stopwatch.StartNew();
@@ -172,7 +173,7 @@ public sealed class BackupService
                 {
                     if (!Directory.Exists(spec.Path))
                     {
-                        Log(LogLevel.Warning, $"Složka nenalezena, přeskakuji: {spec.Path}");
+                        Log(LogLevel.Warning, Loc.F("Složka nenalezena, přeskakuji: {0}", spec.Path));
                         continue;
                     }
 
@@ -192,7 +193,7 @@ public sealed class BackupService
                         }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                         {
-                            Log(LogLevel.Warning, $"Nepřístupná složka přeskočena: {ex.Message}", dir.FullName);
+                            Log(LogLevel.Warning, Loc.F("Nepřístupná složka přeskočena: {0}", ex.Message), dir.FullName);
                             continue;
                         }
 
@@ -249,7 +250,7 @@ public sealed class BackupService
                     var fi = new FileInfo(spec.Path);
                     if (!fi.Exists)
                     {
-                        Log(LogLevel.Warning, $"Soubor nenalezen, přeskakuji: {spec.Path}", spec.Path);
+                        Log(LogLevel.Warning, Loc.F("Soubor nenalezen, přeskakuji: {0}", spec.Path), spec.Path);
                         continue;
                     }
 
@@ -270,7 +271,7 @@ public sealed class BackupService
             }
 
             Log(LogLevel.Info,
-                $"Analýza dokončena: {Format.Count(jobs.Count)} souborů, {Format.Bytes(totalBytes)} k přenosu, ušetřeno {Format.Bytes(savedBytes)} (dependencies).");
+                Loc.F("Analýza dokončena: {0} souborů, {1} k přenosu, ušetřeno {2} (dependencies).", Format.Count(jobs.Count), Format.Bytes(totalBytes), Format.Bytes(savedBytes)));
 
             // ---------- 2. Kontrola volneho mista ----------
             try
@@ -278,10 +279,10 @@ public sealed class BackupService
                 var free = new DriveInfo(request.TargetFolder).AvailableFreeSpace;
                 if (free < totalBytes + 64L * 1024 * 1024)
                 {
-                    Log(LogLevel.Error, $"Na cílovém disku není dost místa ({Format.Bytes(free)} volných, potřeba {Format.Bytes(totalBytes)}).");
+                    Log(LogLevel.Error, Loc.F("Na cílovém disku není dost místa ({0} volných, potřeba {1}).", Format.Bytes(free), Format.Bytes(totalBytes)));
                     TryDeleteEmpty(backupRoot);
                     return new OperationResult(false, false, null, 0, savedBytes, 0, 0, meter.Elapsed,
-                        "Na cílovém disku není dostatek volného místa.");
+                        Loc.T("Na cílovém disku není dostatek volného místa."));
                 }
             }
             catch (Exception)
@@ -347,8 +348,8 @@ public sealed class BackupService
                 {
                     skipped++;
                     stats[job.SpecIndex].Skipped++;
-                    var reason = ex is UnauthorizedAccessException ? "přístup odepřen" : "soubor je zamčený nebo nečitelný";
-                    Log(LogLevel.Warning, $"Přeskočen ({reason}): {job.Relative}", job.Source);
+                    var reason = ex is UnauthorizedAccessException ? Loc.T("přístup odepřen") : Loc.T("soubor je zamčený nebo nečitelný");
+                    Log(LogLevel.Warning, Loc.F("Přeskočen ({0}): {1}", reason, job.Relative), job.Source);
                 }
 
                 // i preskoceny soubor posouva ukazatel postupu o svou celou velikost
@@ -361,17 +362,17 @@ public sealed class BackupService
         }
         catch (OperationCanceledException)
         {
-            Log(LogLevel.Warning, "Záloha byla zastavena uživatelem. Dosud zkopírovaná data zůstávají na disku.");
+            Log(LogLevel.Warning, Loc.T("Záloha byla zastavena uživatelem. Dosud zkopírovaná data zůstávají na disku."));
             return Finish(manifest, backupRoot, stats, totalBytes, copiedBytes, savedBytes, filesDone, skipped,
                 cancelled: true, meter, progress, logLines, Log);
         }
         catch (Exception ex)
         {
-            Log(LogLevel.Error, $"Záloha selhala: {ex.Message}");
+            Log(LogLevel.Error, Loc.F("Záloha selhala: {0}", ex.Message));
             manifest.Status = "Failed";
             TryWriteManifest(manifest, backupRoot, logLines);
             return new OperationResult(false, false, backupRoot, copiedBytes, savedBytes, filesDone, skipped, meter.Elapsed,
-                $"Záloha selhala: {ex.Message}");
+                Loc.F("Záloha selhala: {0}", ex.Message));
         }
     }
 
@@ -409,7 +410,7 @@ public sealed class BackupService
         if (!cancelled)
         {
             log(skipped > 0 ? LogLevel.Warning : LogLevel.Success,
-                $"Záloha dokončena za {Format.Duration(meter.Elapsed)}: {Format.Count(filesDone)} souborů ({Format.Bytes(copiedBytes)}), přeskočeno {skipped}.",
+                Loc.F("Záloha dokončena za {0}: {1} souborů ({2}), přeskočeno {3}.", Format.Duration(meter.Elapsed), Format.Count(filesDone), Format.Bytes(copiedBytes), skipped),
                 null);
         }
 
@@ -429,8 +430,8 @@ public sealed class BackupService
 
         var perSource = stats.ToDictionary(kv => kv.Key, kv => kv.Value.Skipped);
         var message = cancelled
-            ? $"Záloha zastavena. Zkopírováno {Format.Bytes(copiedBytes)} do {backupRoot}."
-            : $"Záloha dokončena: {Format.Bytes(copiedBytes)} v {Format.Count(filesDone)} souborech, ušetřeno {Format.Bytes(savedBytes)}.";
+            ? Loc.F("Záloha zastavena. Zkopírováno {0} do {1}.", Format.Bytes(copiedBytes), backupRoot)
+            : Loc.F("Záloha dokončena: {0} v {1} souborech, ušetřeno {2}.", Format.Bytes(copiedBytes), Format.Count(filesDone), Format.Bytes(savedBytes));
         return new OperationResult(!cancelled, cancelled, backupRoot, copiedBytes, savedBytes, filesDone, skipped,
             meter.Elapsed, message, perSource);
     }

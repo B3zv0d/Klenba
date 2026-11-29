@@ -51,7 +51,7 @@ public partial class BackupSourceItem : ObservableObject
 
     public FileIconInfo Icon => _icon ??= FileIconResolver.Resolve(Path, IsDirectory, detectProject: true);
 
-    public string Tag => Icon.Label;
+    public string Tag => Loc.T(Icon.Label);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMissing), nameof(StatusText), nameof(StatusBrush), nameof(StatusTint), nameof(StatusEdge), nameof(SizeText), nameof(CanSelect))]
@@ -81,7 +81,7 @@ public partial class BackupSourceItem : ObservableObject
     public partial int ExclusionCount { get; set; }
 
     public bool HasExclusions => ExclusionCount > 0;
-    public string ExclusionText => $"{ExclusionCount} vyloučeno";
+    public string ExclusionText => Loc.F("{0} vyloučeno", ExclusionCount);
 
     /// <summary>True, kdyz uz probehlo mereni velikosti (pouziva BackupService jako odhad usetrenych dat).</summary>
     public bool IsMeasured { get; set; }
@@ -93,7 +93,7 @@ public partial class BackupSourceItem : ObservableObject
     public string SizeText => Status switch
     {
         SourceStatus.Missing => "—",
-        SourceStatus.Pending or SourceStatus.Scanning when !IsMeasured => "počítám…",
+        SourceStatus.Pending or SourceStatus.Scanning when !IsMeasured => Loc.T("počítám…"),
         _ => Format.Bytes(SizeBytes),
     };
 
@@ -101,13 +101,13 @@ public partial class BackupSourceItem : ObservableObject
 
     public string StatusText => Status switch
     {
-        SourceStatus.Missing => "Nenalezeno",
-        SourceStatus.Scanning => "Analýza",
-        SourceStatus.Copying => "Kopíruji",
-        SourceStatus.Done => "Hotovo",
-        SourceStatus.Warning => "Přeskočeno",
-        SourceStatus.Error => "Chyba",
-        SourceStatus.Pending => "Čeká",
+        SourceStatus.Missing => Loc.T("Nenalezeno"),
+        SourceStatus.Scanning => Loc.T("Analýza"),
+        SourceStatus.Copying => Loc.T("Kopíruji"),
+        SourceStatus.Done => Loc.T("Hotovo"),
+        SourceStatus.Warning => Loc.T("Přeskočeno"),
+        SourceStatus.Error => Loc.T("Chyba"),
+        SourceStatus.Pending => Loc.T("Čeká"),
         _ => "OK",
     };
 
@@ -130,6 +130,8 @@ public partial class BackupSourceItem : ObservableObject
         SourceStatus.Scanning or SourceStatus.Pending => Palette.MistTint,
         _ => Palette.SuccessTint,
     };
+
+    public void RefreshTexts() => OnPropertyChanged(string.Empty);
 
     public bool Exists => IsDirectory ? Directory.Exists(Path) : File.Exists(Path);
 

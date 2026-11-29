@@ -24,6 +24,12 @@ public sealed class AppSettings
     /// <summary>Vlastni obrazek pozadi (kopie v %AppData%\Klenba\backgrounds). Null = vychozi lesni motiv.</summary>
     public string? CustomBackgroundPath { get; set; }
 
+    /// <summary>Jazyk rozhrani: "cs" nebo "en".</summary>
+    public string Language { get; set; } = "cs";
+
+    /// <summary>Uzivatel uz prosel pruvodcem prvniho spusteni.</summary>
+    public bool OnboardingCompleted { get; set; }
+
     /// <summary>Ztmaveni pozadi 0..1 (citelnost karet).</summary>
     public double BackgroundDim { get; set; } = 0.5;
 

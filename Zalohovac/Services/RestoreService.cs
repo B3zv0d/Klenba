@@ -8,12 +8,12 @@ namespace Zalohovac.Services;
 public sealed record BackupSnapshot(string FolderPath, BackupManifest Manifest)
 {
     public string DisplayName =>
-        $"{AppPaths.ToDisplay(FolderPath)}  ·  {Format.Bytes(Manifest.TotalBytes)}  ·  {Format.Count(Manifest.FileCount)} souborů{StatusSuffix}";
+        Loc.F("{0}  ·  {1}  ·  {2} souborů{3}", AppPaths.ToDisplay(FolderPath), Format.Bytes(Manifest.TotalBytes), Format.Count(Manifest.FileCount), StatusSuffix);
 
     private string StatusSuffix => Manifest.Status switch
     {
-        "Cancelled" => "  ·  nedokončená",
-        "Failed" => "  ·  chybná",
+        "Cancelled" => Loc.T("  ·  nedokončená"),
+        "Failed" => Loc.T("  ·  chybná"),
         _ => string.Empty,
     };
 
@@ -190,7 +190,7 @@ public sealed class RestoreService
                 }
             }
 
-            log.Report(new LogEntry(LogLevel.Info, $"Obnova: {Format.Count(jobs.Count)} souborů ({Format.Bytes(total)}), politika kolizí: {Describe(request.Collision)}."));
+            log.Report(new LogEntry(LogLevel.Info, Loc.F("Obnova: {0} souborů ({1}), politika kolizí: {2}.", Format.Count(jobs.Count), Format.Bytes(total), Describe(request.Collision))));
 
             var copier = new FileCopier();
             var sw = Stopwatch.StartNew();
@@ -246,7 +246,7 @@ public sealed class RestoreService
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     skipped++;
-                    log.Report(new LogEntry(LogLevel.Warning, $"Nelze obnovit (soubor je zamčený nebo chybí oprávnění): {ex.Message}", job.Dst));
+                    log.Report(new LogEntry(LogLevel.Warning, Loc.F("Nelze obnovit (soubor je zamčený nebo chybí oprávnění): {0}", ex.Message), job.Dst));
                 }
 
                 finished += job.Size;
@@ -264,19 +264,19 @@ public sealed class RestoreService
                 SkippedFiles = skipped,
             });
 
-            var msg = $"Obnova dokončena za {Format.Duration(meter.Elapsed)}: obnoveno {Format.Count(done)} souborů ({Format.Bytes(copied)}), ponecháno {Format.Count(kept)}, přeskočeno {skipped}.";
+            var msg = Loc.F("Obnova dokončena za {0}: obnoveno {1} souborů ({2}), ponecháno {3}, přeskočeno {4}.", Format.Duration(meter.Elapsed), Format.Count(done), Format.Bytes(copied), Format.Count(kept), skipped);
             log.Report(new LogEntry(skipped > 0 ? LogLevel.Warning : LogLevel.Success, msg));
             return new OperationResult(true, false, null, copied, 0, done, skipped, meter.Elapsed, msg);
         }
         catch (OperationCanceledException)
         {
-            var msg = $"Obnova zastavena. Obnoveno {Format.Count(done)} souborů ({Format.Bytes(copied)}).";
+            var msg = Loc.F("Obnova zastavena. Obnoveno {0} souborů ({1}).", Format.Count(done), Format.Bytes(copied));
             log.Report(new LogEntry(LogLevel.Warning, msg));
             return new OperationResult(false, true, null, copied, 0, done, skipped, meter.Elapsed, msg);
         }
         catch (Exception ex)
         {
-            var msg = $"Obnova selhala: {ex.Message}";
+            var msg = Loc.F("Obnova selhala: {0}", ex.Message);
             log.Report(new LogEntry(LogLevel.Error, msg));
             return new OperationResult(false, false, null, copied, 0, done, skipped, meter.Elapsed, msg);
         }
@@ -298,8 +298,8 @@ public sealed class RestoreService
 
     private static string Describe(CollisionPolicy p) => p switch
     {
-        CollisionPolicy.OverwriteAll => "vždy přepsat",
-        CollisionPolicy.SkipExisting => "přeskočit existující",
-        _ => "přepsat jen novější",
+        CollisionPolicy.OverwriteAll => Loc.T("vždy přepsat"),
+        CollisionPolicy.SkipExisting => Loc.T("přeskočit existující"),
+        _ => Loc.T("přepsat jen novější"),
     };
 }

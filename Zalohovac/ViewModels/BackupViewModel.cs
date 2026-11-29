@@ -66,21 +66,20 @@ public partial class BackupViewModel : ViewModelBase
     public partial bool IsRunning { get; set; }
 
     public bool IsIdle => !IsRunning;
-    public string PrimaryActionText => IsRunning ? "Zastavit zálohu" : "Spustit zálohu";
+    public string PrimaryActionText => IsRunning ? Loc.T("Zastavit zálohu") : Loc.T("Spustit zálohu");
 
     [ObservableProperty]
     public partial bool IsScanningSizes { get; set; }
 
     [ObservableProperty] public partial string SelectedSummary { get; set; } = string.Empty;
     [ObservableProperty] public partial string EstimatedText { get; set; } = "—";
-    [ObservableProperty] public partial string StatusTitle { get; set; } = "Připraveno k záloze";
-    [ObservableProperty] public partial string LiveStatusText { get; set; } = "Klidový stav";
+    [ObservableProperty] public partial string StatusTitle { get; set; } = Loc.T("Připraveno k záloze");
+    [ObservableProperty] public partial string LiveStatusText { get; set; } = Loc.T("Klidový stav");
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLiveIdle), nameof(IsLiveRunning), nameof(IsLiveDone), nameof(IsLiveWarning))]
+    [NotifyPropertyChangedFor(nameof(IsLiveRunning), nameof(IsLiveDone), nameof(IsLiveWarning))]
     public partial string LiveState { get; set; } = "idle";
 
-    public bool IsLiveIdle => LiveState == "idle";
     public bool IsLiveRunning => LiveState == "running";
     public bool IsLiveDone => LiveState == "done";
     public bool IsLiveWarning => LiveState == "warning";
@@ -93,11 +92,8 @@ public partial class BackupViewModel : ViewModelBase
     [ObservableProperty] public partial string FilesText { get; set; } = "0 / 0";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(GaugeSweep), nameof(PercentText))]
     public partial double Percent { get; set; }
 
-    public double GaugeSweep => Math.Clamp(Percent, 0, 100) * 1.8;
-    public string PercentText => $"{Math.Floor(Math.Clamp(Percent, 0, 100)):0}%";
 
     // ---------- Zivy monitor souboru ----------
     [ObservableProperty]
@@ -105,8 +101,8 @@ public partial class BackupViewModel : ViewModelBase
     public partial string CurrentFilePath { get; set; } = string.Empty;
 
     [ObservableProperty] public partial string CurrentFileName { get; set; } = "—";
-    [ObservableProperty] public partial string CurrentFileDetail { get; set; } = "Klikněte na Spustit zálohu v horní liště";
-    [ObservableProperty] public partial string CurrentFolderTag { get; set; } = "Čeká na spuštění";
+    [ObservableProperty] public partial string CurrentFileDetail { get; set; } = Loc.T("Klikněte na Spustit zálohu v horní liště");
+    [ObservableProperty] public partial string CurrentFolderTag { get; set; } = Loc.T("Čeká na spuštění");
 
     public bool HasCurrentFile => !string.IsNullOrEmpty(CurrentFilePath);
 
@@ -139,14 +135,14 @@ public partial class BackupViewModel : ViewModelBase
     [RelayCommand]
     private async Task AddFolder()
     {
-        var paths = await DialogService.PickFoldersAsync("Vyberte složky k zálohování");
+        var paths = await DialogService.PickFoldersAsync(Loc.T("Vyberte složky k zálohování"));
         AddPaths(paths, isDirectory: true);
     }
 
     [RelayCommand]
     private async Task AddFile()
     {
-        var paths = await DialogService.PickFilesAsync("Vyberte soubory k zálohování");
+        var paths = await DialogService.PickFilesAsync(Loc.T("Vyberte soubory k zálohování"));
         AddPaths(paths, isDirectory: false);
     }
 
@@ -159,7 +155,7 @@ public partial class BackupViewModel : ViewModelBase
         Sources.Remove(item);
         Persist();
         UpdateTotals();
-        _notify($"Položka „{item.Name}“ byla odebrána ze seznamu (na disku se nic nemění).", LogLevel.Info);
+        _notify(Loc.F("Položka „{0}“ byla odebrána ze seznamu (na disku se nic nemění).", item.Name), LogLevel.Info);
     }
 
     private void AddPaths(IReadOnlyList<string> paths, bool isDirectory)
@@ -180,7 +176,7 @@ public partial class BackupViewModel : ViewModelBase
         Persist();
         UpdateTotals();
         ScheduleScan(100);
-        _notify(added == 1 ? "Položka přidána do seznamu záloh." : $"Přidáno {added} položek do seznamu záloh.", LogLevel.Success);
+        _notify(added == 1 ? Loc.T("Položka přidána do seznamu záloh.") : Loc.F("Přidáno {0} položek do seznamu záloh.", added), LogLevel.Success);
     }
 
     public void RefreshExclusions()
@@ -215,11 +211,11 @@ public partial class BackupViewModel : ViewModelBase
     private void UpdateTotals()
     {
         var selected = Sources.Where(s => s.IsSelected).ToList();
-        SelectedSummary = $"{selected.Count} z {Sources.Count}";
+        SelectedSummary = Loc.F("{0} z {1}", selected.Count, Sources.Count);
         var size = selected.Sum(s => s.SizeBytes);
         var pending = selected.Any(s => !s.IsMeasured);
         EstimatedText = selected.Count == 0 ? "0 B"
-            : pending && size == 0 ? "počítám…"
+            : pending && size == 0 ? Loc.T("počítám…")
             : Format.Bytes(size) + (pending ? " +" : string.Empty);
     }
 
@@ -248,11 +244,19 @@ public partial class BackupViewModel : ViewModelBase
 
             async Task MeasureItem(BackupSourceItem item)
             {
-                await gate.WaitAsync(ct);
+                await gate.WaitAsync();
                 try
                 {
+                    if (ct.IsCancellationRequested)
+                        return;
                     item.Status = SourceStatus.Scanning;
-                    var (included, saved, files) = await Task.Run(() => BackupService.Measure(item.Path, item.IsDirectory, rules, ct), ct);
+                    var (included, saved, files) = await Task.Run(() => BackupService.Measure(item.Path, item.IsDirectory, rules, ct));
+                    if (ct.IsCancellationRequested)
+                    {
+                        item.Status = item.IsMeasured ? SourceStatus.Ready : SourceStatus.Pending;
+                        return;
+                    }
+
                     item.IsMeasured = true;
                     item.SizeBytes = included;
                     item.SavedBytes = saved;
@@ -294,13 +298,13 @@ public partial class BackupViewModel : ViewModelBase
         if (IsRunning)
         {
             _runCts?.Cancel();
-            LiveStatusText = "Zastavuji…";
+            LiveStatusText = Loc.T("Zastavuji…");
             return;
         }
 
         if (drive is null)
         {
-            _notify("Nejdřív připojte a vyberte cílový disk v horní liště.", LogLevel.Warning);
+            _notify(Loc.T("Nejdřív připojte a vyberte cílový disk v horní liště."), LogLevel.Warning);
             return;
         }
 
@@ -310,7 +314,7 @@ public partial class BackupViewModel : ViewModelBase
             .ToList();
         if (selected.Count == 0)
         {
-            _notify("Není vybrána žádná položka k zálohování.", LogLevel.Warning);
+            _notify(Loc.T("Není vybrána žádná položka k zálohování."), LogLevel.Warning);
             return;
         }
 
@@ -334,9 +338,9 @@ public partial class BackupViewModel : ViewModelBase
         SkippedCount = 0;
         IsRunning = true;
         LiveState = "running";
-        LiveStatusText = "Analýza";
-        StatusTitle = "Analyzuji zdrojové složky…";
-        CurrentFolderTag = "Analýza";
+        LiveStatusText = Loc.T("Analýza");
+        StatusTitle = Loc.T("Analyzuji zdrojové složky…");
+        CurrentFolderTag = Loc.T("Analýza");
         _activeIndex = -1;
 
         _runCts = new CancellationTokenSource();
@@ -350,7 +354,7 @@ public partial class BackupViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            result = new OperationResult(false, false, null, 0, 0, 0, 0, TimeSpan.Zero, $"Záloha selhala: {ex.Message}");
+            result = new OperationResult(false, false, null, 0, 0, 0, 0, TimeSpan.Zero, Loc.F("Záloha selhala: {0}", ex.Message));
         }
 
         // dobehnuti poslednich zprav z Progress<T> (jsou postovany do UI vlakna)
@@ -382,9 +386,9 @@ public partial class BackupViewModel : ViewModelBase
         {
             Percent = 100;
             LiveState = result.SkippedFiles > 0 ? "warning" : "done";
-            LiveStatusText = result.SkippedFiles > 0 ? "Hotovo s varováním" : "Dokončeno";
-            StatusTitle = "Záloha dokončena";
-            CurrentFolderTag = "Dokončeno";
+            LiveStatusText = result.SkippedFiles > 0 ? Loc.T("Hotovo s varováním") : Loc.T("Dokončeno");
+            StatusTitle = Loc.T("Záloha dokončena");
+            CurrentFolderTag = Loc.T("Dokončeno");
             CurrentFileName = Path.GetFileName(result.FolderPath ?? string.Empty);
             CurrentFilePath = result.FolderPath is null ? string.Empty : result.FolderPath + "\\";
             CurrentFileDetail = $"{result.FolderPath}  ·  {Format.Duration(result.Duration)}";
@@ -396,17 +400,17 @@ public partial class BackupViewModel : ViewModelBase
         else if (result.Cancelled)
         {
             LiveState = "warning";
-            LiveStatusText = "Zastaveno";
-            StatusTitle = "Záloha zastavena";
-            CurrentFolderTag = "Zastaveno";
+            LiveStatusText = Loc.T("Zastaveno");
+            StatusTitle = Loc.T("Záloha zastavena");
+            CurrentFolderTag = Loc.T("Zastaveno");
             _notify(result.Message, LogLevel.Warning);
         }
         else
         {
             LiveState = "warning";
-            LiveStatusText = "Chyba";
-            StatusTitle = "Záloha se nezdařila";
-            CurrentFolderTag = "Chyba";
+            LiveStatusText = Loc.T("Chyba");
+            StatusTitle = Loc.T("Záloha se nezdařila");
+            CurrentFolderTag = Loc.T("Chyba");
             _notify(result.Message, LogLevel.Error);
         }
 
@@ -422,19 +426,19 @@ public partial class BackupViewModel : ViewModelBase
         {
             FilesText = $"0 / {Format.Count(r.FilesTotal)}";
             SavedText = Format.Gigabytes(r.SavedBytes);
-            CurrentFolderTag = r.CurrentSourceName.Length > 0 ? r.CurrentSourceName : "Analýza";
+            CurrentFolderTag = r.CurrentSourceName.Length > 0 ? r.CurrentSourceName : Loc.T("Analýza");
             CurrentFileName = string.IsNullOrEmpty(r.CurrentRelativePath) ? r.CurrentSourceName : r.CurrentRelativePath;
-            CurrentFileDetail = $"Nalezeno {Format.Count(r.FilesTotal)} souborů · {Format.Bytes(r.TotalBytes)}";
+            CurrentFileDetail = Loc.F("Nalezeno {0} souborů · {1}", Format.Count(r.FilesTotal), Format.Bytes(r.TotalBytes));
             CurrentFilePath = r.CurrentFilePath + "\\";
             return;
         }
 
         if (r.Phase == OperationPhase.Copying)
         {
-            if (StatusTitle != "Probíhá záloha")
+            if (StatusTitle != Loc.T("Probíhá záloha"))
             {
-                StatusTitle = "Probíhá záloha";
-                LiveStatusText = "Běží";
+                StatusTitle = Loc.T("Probíhá záloha");
+                LiveStatusText = Loc.T("Běží");
             }
 
             if (r.ActiveSourceIndex != _activeIndex)
@@ -480,6 +484,22 @@ public partial class BackupViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Po zmene jazyka obnovi texty (v klidovem stavu i stavove titulky).</summary>
+    public void RefreshTexts()
+    {
+        foreach (var s in Sources)
+            s.RefreshTexts();
+        UpdateTotals();
+        if (!IsRunning && LiveState == "idle")
+        {
+            StatusTitle = Loc.T("Připraveno k záloze");
+            LiveStatusText = Loc.T("Klidový stav");
+            ResetTelemetry();
+        }
+
+        OnPropertyChanged(nameof(PrimaryActionText));
+    }
+
     private void ResetTelemetry()
     {
         Percent = 0;
@@ -493,8 +513,8 @@ public partial class BackupViewModel : ViewModelBase
         FilesText = $"0 / {Format.Count(selected.Sum(s => s.FileCount))}";
         CurrentFilePath = string.Empty;
         CurrentFileName = "—";
-        CurrentFileDetail = "Klikněte na Spustit zálohu v horní liště";
-        CurrentFolderTag = "Čeká na spuštění";
+        CurrentFileDetail = Loc.T("Klikněte na Spustit zálohu v horní liště");
+        CurrentFolderTag = Loc.T("Čeká na spuštění");
     }
 
     /// <summary>Po dokonceni mereni obnovi klidove KPI (usetreno, pocet souboru).</summary>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Zalohovac.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Zalohovac.ViewModels"
@@ -25,23 +26,23 @@
     <DockPanel Margin="20,16,20,20">
       <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
         <StackPanel Spacing="3">
-          <TextBlock Classes="h2" Text="Detailní log operací" />
-          <TextBlock Classes="caption" Text="Záznam průběhu záloh a obnov, přeskočených dependencies i zamčených souborů" />
+          <TextBlock Classes="h2" Text="{l:Tr 'Detailní log operací'}" />
+          <TextBlock Classes="caption" Text="{l:Tr 'Záznam průběhu záloh a obnov, přeskočených dependencies i zamčených souborů'}" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Border Classes="badge neutral">
-            <TextBlock><Run Text="Info " /><Run Text="{Binding InfoCount}" /></TextBlock>
+            <TextBlock><Run Text="{l:Tr 'Info '}" /><Run Text="{Binding InfoCount}" /></TextBlock>
           </Border>
           <Border Classes="badge warning">
-            <TextBlock><Run Text="Varování " /><Run Text="{Binding WarningCount}" /></TextBlock>
+            <TextBlock><Run Text="{l:Tr 'Varování '}" /><Run Text="{Binding WarningCount}" /></TextBlock>
           </Border>
           <Border Classes="badge danger">
-            <TextBlock><Run Text="Chyby " /><Run Text="{Binding ErrorCount}" /></TextBlock>
+            <TextBlock><Run Text="{l:Tr 'Chyby '}" /><Run Text="{Binding ErrorCount}" /></TextBlock>
           </Border>
           <Button Classes="tile" Margin="6,0,0,0" Command="{Binding ClearCommand}">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <c:StrokeIcon Data="{StaticResource IconTrash}" Width="15" Height="15" />
-              <TextBlock Text="Vyčistit log" VerticalAlignment="Center" />
+              <TextBlock Text="{l:Tr 'Vyčistit log'}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
@@ -70,7 +71,7 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Classes="mono muted" FontSize="12" Text="Log je prázdný." IsVisible="{Binding IsEmpty}"
+          <TextBlock Classes="mono muted" FontSize="12" Text="{l:Tr 'Log je prázdný.'}" IsVisible="{Binding IsEmpty}"
                      HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Panel>
       </Border>

@@ -46,18 +46,18 @@ public partial class RestoreViewModel : ViewModelBase
         get
         {
             if (SelectedSnapshot is null)
-                return "Připojte disk se zálohou nebo načtěte složku Backup_* ručně.";
+                return Loc.T("Připojte disk se zálohou nebo načtěte složku Backup_* ručně.");
             var m = SelectedSnapshot.Manifest;
-            return $"Vytvořeno {m.CreatedAt:d. M. yyyy HH:mm} · PC {m.MachineName} · {m.Items.Count} položek";
+            return Loc.F("Vytvořeno {0:d. M. yyyy HH:mm} · PC {1} · {2} položek", m.CreatedAt, m.MachineName, m.Items.Count);
         }
     }
 
-    [ObservableProperty] public partial string SelectedSizeText { get; set; } = "Vybráno: 0 B";
+    [ObservableProperty] public partial string SelectedSizeText { get; set; } = Loc.T("Vybráno: 0 B");
     [ObservableProperty] public partial string SelectedBytesText { get; set; } = "0 B";
     [ObservableProperty] public partial string SelectedItemsText { get; set; } = "0 / 0";
     [ObservableProperty] public partial string FilesText { get; set; } = "—";
     [ObservableProperty] public partial string EtaText { get; set; } = "—";
-    [ObservableProperty] public partial string StatusDetail { get; set; } = "Vyberte ve stromu, co chcete vrátit do PC, a spusťte obnovu.";
+    [ObservableProperty] public partial string StatusDetail { get; set; } = Loc.T("Vyberte ve stromu, co chcete vrátit do PC, a spusťte obnovu.");
 
     public bool HasCurrentFile => !string.IsNullOrEmpty(CurrentFile);
 
@@ -96,9 +96,9 @@ public partial class RestoreViewModel : ViewModelBase
 
     public string CollisionShort => Collision switch
     {
-        CollisionPolicy.OverwriteAll => "přepsat vše",
-        CollisionPolicy.SkipExisting => "přeskočit",
-        _ => "jen novější",
+        CollisionPolicy.OverwriteAll => Loc.T("přepsat vše"),
+        CollisionPolicy.SkipExisting => Loc.T("přeskočit"),
+        _ => Loc.T("jen novější"),
     };
 
     public bool CollisionNewer
@@ -125,9 +125,9 @@ public partial class RestoreViewModel : ViewModelBase
     public partial bool IsRunning { get; set; }
 
     public bool IsIdle => !IsRunning;
-    public string PrimaryActionText => IsRunning ? "Zastavit obnovu" : "Obnovit vybrané položky do PC";
+    public string PrimaryActionText => IsRunning ? Loc.T("Zastavit obnovu") : Loc.T("Obnovit vybrané položky do PC");
 
-    [ObservableProperty] public partial string StatusLabel { get; set; } = "Připraveno k obnově vybraných dat";
+    [ObservableProperty] public partial string StatusLabel { get; set; } = Loc.T("Připraveno k obnově vybraných dat");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PercentText))]
@@ -162,7 +162,7 @@ public partial class RestoreViewModel : ViewModelBase
     [RelayCommand]
     private async Task LoadFromFolder()
     {
-        var folders = await DialogService.PickFoldersAsync("Vyberte složku zálohy (Backup_...)");
+        var folders = await DialogService.PickFoldersAsync(Loc.T("Vyberte složku zálohy (Backup_...)"));
         var folder = folders.FirstOrDefault();
         if (folder is not null)
             OpenSnapshotFolder(folder);
@@ -174,7 +174,7 @@ public partial class RestoreViewModel : ViewModelBase
         var snap = _service.LoadFromFolder(folder);
         if (snap is null)
         {
-            _notify("Ve vybrané složce nebyl nalezen soubor backup_manifest.json.", LogLevel.Warning);
+            _notify(Loc.T("Ve vybrané složce nebyl nalezen soubor backup_manifest.json."), LogLevel.Warning);
             return;
         }
 
@@ -234,7 +234,7 @@ public partial class RestoreViewModel : ViewModelBase
     private void RecalcSelected()
     {
         var bytes = RootNodes.Sum(n => n.SelectedBytes());
-        SelectedSizeText = $"Vybráno: {Format.Bytes(bytes)}";
+        SelectedSizeText = Loc.F("Vybráno: {0}", Format.Bytes(bytes));
         SelectedBytesText = Format.Bytes(bytes);
         SelectedItemsText = $"{RootNodes.Count(n => n.IsChecked != false)} / {RootNodes.Count}";
     }
@@ -245,27 +245,27 @@ public partial class RestoreViewModel : ViewModelBase
         if (IsRunning)
         {
             _runCts?.Cancel();
-            StatusLabel = "Zastavuji…";
+            StatusLabel = Loc.T("Zastavuji…");
             return;
         }
 
         if (SelectedSnapshot is null)
         {
-            _notify("Nejdřív vyberte zálohu, ze které se má obnovovat.", LogLevel.Warning);
+            _notify(Loc.T("Nejdřív vyberte zálohu, ze které se má obnovovat."), LogLevel.Warning);
             return;
         }
 
         var selections = RestoreService.CollectSelections(RootNodes);
         if (selections.Count == 0)
         {
-            _notify("Ve stromu není vybrána žádná položka k obnově.", LogLevel.Warning);
+            _notify(Loc.T("Ve stromu není vybrána žádná položka k obnově."), LogLevel.Warning);
             return;
         }
 
         IsRunning = true;
         Percent = 0;
-        StatusLabel = "Připravuji seznam souborů…";
-        StatusDetail = $"Cíl: {EffectiveTarget}";
+        StatusLabel = Loc.T("Připravuji seznam souborů…");
+        StatusDetail = Loc.F("Cíl: {0}", EffectiveTarget);
         FilesText = "—";
         EtaText = "—";
         CurrentFile = string.Empty;
@@ -279,7 +279,7 @@ public partial class RestoreViewModel : ViewModelBase
             Percent = r.Percent;
             if (r.Phase == OperationPhase.Copying)
             {
-                StatusLabel = "Obnovuji soubory…";
+                StatusLabel = Loc.T("Obnovuji soubory…");
                 StatusDetail = Path.GetDirectoryName(r.CurrentFilePath) ?? string.Empty;
                 FilesText = $"{Format.Count(r.FilesProcessed)} / {Format.Count(r.FilesTotal)}";
                 CurrentFile = r.CurrentFilePath;
@@ -291,7 +291,7 @@ public partial class RestoreViewModel : ViewModelBase
         });
         var log = new Progress<LogEntry>(_logs.Add);
 
-        _logs.Add(LogLevel.Info, $"Zahájena obnova ze zálohy {SelectedSnapshot.FolderPath} do {EffectiveTarget}.");
+        _logs.Add(LogLevel.Info, Loc.F("Zahájena obnova ze zálohy {0} do {1}.", SelectedSnapshot.FolderPath, EffectiveTarget));
         var result = await _service.RunAsync(request, progress, log, _runCts.Token);
         await Task.Yield();
 
@@ -306,14 +306,26 @@ public partial class RestoreViewModel : ViewModelBase
         if (result.Success)
         {
             Percent = 100;
-            StatusLabel = "Obnova dokončena";
+            StatusLabel = Loc.T("Obnova dokončena");
             _notify(result.Message, result.SkippedFiles > 0 ? LogLevel.Warning : LogLevel.Success);
         }
         else
         {
-            StatusLabel = result.Cancelled ? "Obnova zastavena" : "Obnova se nezdařila";
+            StatusLabel = result.Cancelled ? Loc.T("Obnova zastavena") : Loc.T("Obnova se nezdařila");
             _notify(result.Message, result.Cancelled ? LogLevel.Warning : LogLevel.Error);
         }
+    }
+
+    public void RefreshTexts()
+    {
+        if (!IsRunning)
+        {
+            StatusLabel = Loc.T("Připraveno k obnově vybraných dat");
+            StatusDetail = Loc.T("Vyberte ve stromu, co chcete vrátit do PC, a spusťte obnovu.");
+        }
+
+        RecalcSelected();
+        OnPropertyChanged(string.Empty);
     }
 
     public void Cancel() => _runCts?.Cancel();

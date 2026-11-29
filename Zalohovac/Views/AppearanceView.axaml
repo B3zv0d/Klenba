@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Zalohovac.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Zalohovac.ViewModels"
@@ -15,8 +16,8 @@
     <Border Classes="glass-main" Margin="0,0,8,0" ClipToBounds="True">
       <DockPanel Margin="20,18">
         <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,14">
-          <TextBlock Classes="overline" Text="VZHLED" />
-          <TextBlock Classes="h2" Text="Pozadí aplikace" />
+          <TextBlock Classes="overline" Text="{l:Tr 'VZHLED'}" />
+          <TextBlock Classes="h2" Text="{l:Tr 'Pozadí aplikace'}" />
           <TextBlock Classes="caption" Text="{Binding ThemeLabel}" />
         </StackPanel>
 
@@ -24,13 +25,13 @@
           <Button Classes="primary" Command="{Binding UploadBackgroundCommand}">
             <StackPanel Orientation="Horizontal" Spacing="9">
               <c:StrokeIcon Data="{StaticResource IconUpload}" StrokeThickness="2" />
-              <TextBlock Text="Nahrát vlastní pozadí…" VerticalAlignment="Center" />
+              <TextBlock Text="{l:Tr 'Nahrát vlastní pozadí…'}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="tile" Command="{Binding ResetToDefaultCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource IconReset}" Foreground="{DynamicResource AccentBrush}" />
-              <TextBlock Text="Obnovit výchozí lesní motiv" VerticalAlignment="Center" />
+              <TextBlock Text="{l:Tr 'Obnovit výchozí lesní motiv'}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
@@ -48,17 +49,17 @@
                     <Path Data="{StaticResource LogoKlenba}" Fill="{DynamicResource AccentBrush}" Stretch="Uniform" Width="20" Height="20" />
                   </Border>
                   <StackPanel VerticalAlignment="Center">
-                    <TextBlock Classes="h3" Text="Náhled karty" />
+                    <TextBlock Classes="h3" Text="{l:Tr 'Náhled karty'}" />
                     <TextBlock Classes="caption" FontSize="11" Text="{Binding PaletteName}" />
                   </StackPanel>
                 </StackPanel>
                 <ProgressBar Classes="forest" Value="64" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <CheckBox Classes="compact" IsChecked="True" />
-                  <TextBlock Text="Vybraná položka" VerticalAlignment="Center" FontSize="12" />
-                  <Border Classes="badge"><TextBlock Text="12.4 GB" /></Border>
+                  <TextBlock Text="{l:Tr 'Vybraná položka'}" VerticalAlignment="Center" FontSize="12" />
+                  <Border Classes="badge"><TextBlock Text="{l:Tr '12.4 GB'}" /></Border>
                 </StackPanel>
-                <Button Classes="primary" HorizontalAlignment="Stretch" Content="Spustit zálohu" IsHitTestVisible="False" />
+                <Button Classes="primary" HorizontalAlignment="Stretch" Content="{l:Tr 'Spustit zálohu'}" IsHitTestVisible="False" />
               </StackPanel>
             </Border>
           </Panel>
@@ -70,11 +71,78 @@
     <Border Grid.Column="1" Classes="glass-main" Margin="8,0,0,0" ClipToBounds="True">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="20,18" Spacing="16">
+          <!-- ===== Nastaveni aplikace ===== -->
           <StackPanel Spacing="2">
-            <TextBlock Classes="overline" Text="BAREVNÉ SCHÉMA" />
-            <TextBlock Classes="h2" Text="Paleta z pozadí" />
+            <TextBlock Classes="overline" Text="{l:Tr 'NASTAVENÍ'}" />
+            <TextBlock Classes="h2" Text="{l:Tr 'Jazyk aplikace'}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:Tr 'Změna se projeví okamžitě. Některé texty se plně přepnou po restartu.'}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,*">
+            <Button Classes="option" Classes.selected="{Binding IsCzech}" Margin="0,0,5,0"
+                    Command="{Binding SetLanguageCommand}" CommandParameter="cs">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="option-icon"><TextBlock Text="CZ" Classes="mono" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Text="Čeština" />
+                <Panel Grid.Column="2" VerticalAlignment="Center"><Ellipse Classes="radio-ring" /><Ellipse Classes="radio-dot" /></Panel>
+              </Grid>
+            </Button>
+            <Button Grid.Column="1" Classes="option" Classes.selected="{Binding IsEnglish}" Margin="5,0,0,0"
+                    Command="{Binding SetLanguageCommand}" CommandParameter="en">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="option-icon"><TextBlock Text="EN" Classes="mono" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Text="English" />
+                <Panel Grid.Column="2" VerticalAlignment="Center"><Ellipse Classes="radio-ring" /><Ellipse Classes="radio-dot" /></Panel>
+              </Grid>
+            </Button>
+          </Grid>
+          <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding RestartAppCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:StrokeIcon Data="{StaticResource IconRefresh}" Width="14" Height="14" />
+              <TextBlock Text="{l:Tr 'Restartovat aplikaci'}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Border Classes="glass-tile" Padding="16,14">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:StrokeIcon Data="{StaticResource IconSave}" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Classes="h3" FontSize="12.5" Text="{l:Tr 'Záloha nastavení'}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Classes="caption" FontSize="11" TextWrapping="Wrap"
+                         Text="{l:Tr 'Uložte si zdroje, filtry, výjimky, cílové složky a vzhled do souboru a později je nahrajte zpět, třeba na novém počítači.'}" />
+              <WrapPanel>
+                <Button Classes="tile" Margin="0,0,8,6" Command="{Binding ExportSettingsCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <c:StrokeIcon Data="{StaticResource IconUpload}" Width="15" Height="15" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{l:Tr 'Uložit nastavení…'}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="tile" Margin="0,0,8,6" Command="{Binding ImportSettingsCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <c:StrokeIcon Data="{StaticResource IconNavRestore}" Width="15" Height="15" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{l:Tr 'Nahrát nastavení…'}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="glass-tile" Padding="16,14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3" Margin="0,0,10,0">
+                <TextBlock Classes="h3" FontSize="12.5" Text="{l:Tr 'Průvodce prvním spuštěním'}" />
+                <TextBlock Classes="caption" FontSize="11" TextWrapping="Wrap" Text="{l:Tr 'Projděte si znovu úvodní nastavení: jazyk, cílový disk a co zálohovat.'}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="tile" VerticalAlignment="Center" Command="{Binding StartOnboardingCommand}"
+                      Content="{l:Tr 'Spustit průvodce'}" />
+            </Grid>
+          </Border>
+
+          <StackPanel Spacing="2" Margin="0,6,0,0">
+            <TextBlock Classes="overline" Text="{l:Tr 'BAREVNÉ SCHÉMA'}" />
+            <TextBlock Classes="h2" Text="{l:Tr 'Paleta z pozadí'}" />
             <TextBlock Classes="caption" TextWrapping="Wrap"
-                       Text="Po nahrání obrázku se paleta spočítá automaticky: dominantní odstín určí skleněné povrchy, nejživější barva obrázku se stane akcentem." />
+                       Text="{l:Tr 'Po nahrání obrázku se paleta spočítá automaticky: dominantní odstín určí skleněné povrchy, nejživější barva obrázku se stane akcentem.'}" />
           </StackPanel>
 
           <ItemsControl ItemsSource="{Binding Swatches}">
@@ -84,7 +152,7 @@
                   <Grid ColumnDefinitions="Auto,*,Auto">
                     <Border Width="38" Height="26" CornerRadius="8" Background="{Binding Brush}"
                             BorderBrush="#26FFFFFF" BorderThickness="1" />
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" FontWeight="Medium" Margin="12,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="12.5" FontWeight="Medium" Margin="12,0" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="2" Classes="mono secondary" FontSize="11.5" Text="{Binding Hex}" VerticalAlignment="Center" />
                   </Grid>
                 </Border>
@@ -95,12 +163,12 @@
           <Border Classes="glass-tile" Padding="16,14">
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="h3" FontSize="12.5" Text="Ztmavení pozadí" />
+                <TextBlock Classes="h3" FontSize="12.5" Text="{l:Tr 'Ztmavení pozadí'}" />
                 <TextBlock Grid.Column="1" Classes="mono" FontSize="12" Foreground="{DynamicResource AccentBrush}" Text="{Binding DimText}" />
               </Grid>
               <Slider Minimum="0" Maximum="1" Value="{Binding Dim}" SmallChange="0.05" LargeChange="0.1" />
               <TextBlock Classes="caption" FontSize="11" TextWrapping="Wrap"
-                         Text="Vyšší ztmavení zlepší čitelnost na světlých nebo rušných obrázcích." />
+                         Text="{l:Tr 'Vyšší ztmavení zlepší čitelnost na světlých nebo rušných obrázcích.'}" />
             </StackPanel>
           </Border>
         </StackPanel>
