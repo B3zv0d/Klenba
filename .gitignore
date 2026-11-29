@@ -1,0 +1,8 @@
+bin/
+obj/
+publish/
+publish-new/
+.vs/
+*.user
+# zdroj artefaktu (nahled), web pouziva landing/index.html
+landing/klenba.html

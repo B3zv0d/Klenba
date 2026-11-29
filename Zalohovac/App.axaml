@@ -1,0 +1,56 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Zalohovac.ViewModels"
+             xmlns:v="using:Zalohovac.Views"
+             xmlns:conv="using:Zalohovac.Converters"
+             x:Class="Zalohovac.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:BackupViewModel">
+      <v:BackupView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RestoreViewModel">
+      <v:RestoreView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:FiltersViewModel">
+      <v:FiltersView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:LogsViewModel">
+      <v:LogsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:DependencyExplorerViewModel">
+      <v:DependencyExplorerView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SourceBrowserViewModel">
+      <v:SourceBrowserView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AppearanceViewModel">
+      <v:AppearanceView />
+    </DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Klenba/Assets/Icons.axaml" />
+        <ResourceInclude Source="avares://Klenba/Assets/FileIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <conv:FilePathToIconConverter x:Key="PathToIcon" />
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark"
+                               Accent="#FFB9DAE0"
+                               RegionColor="#FF0C2627"
+                               AltHigh="#FF081A1B"
+                               BaseHigh="#FFEEF6F7"
+                               ErrorText="#FFF06464" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Klenba/Themes/FoggyForestTheme.axaml" />
+  </Application.Styles>
+</Application>

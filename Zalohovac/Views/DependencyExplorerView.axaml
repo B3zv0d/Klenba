@@ -1,0 +1,210 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Zalohovac.ViewModels"
+             xmlns:c="using:Zalohovac.Controls"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="620"
+             x:Class="Zalohovac.Views.DependencyExplorerView"
+             x:DataType="vm:DependencyExplorerViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Border.state">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource SuccessTintBrush}" />
+      <Setter Property="BorderBrush" Value="#594CC38A" />
+    </Style>
+    <Style Selector="Border.state > TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+    <Style Selector="Border.state.skip">
+      <Setter Property="Background" Value="{DynamicResource SurfaceWhite5Brush}" />
+      <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+    </Style>
+    <Style Selector="Border.state.skip > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.strike">
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="62*,38*">
+
+    <!-- ================= Strom technologii ================= -->
+    <Border Classes="glass-main" Margin="0,0,8,0" ClipToBounds="True">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Classes="divider-bottom" Padding="20,15,16,14">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Classes="h2" Text="Explorer tech dependencies" />
+                <TextBlock Classes="caption" TextWrapping="Wrap"
+                           Text="Najde ve zdrojích složky závislostí podle technologií. Zaškrtnuté = při záloze přeskočit, odškrtnuté = zálohovat. Rozhodnout můžete po technologii, typu složky i po jednotlivých projektech." />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="primary" Margin="14,0,0,0" VerticalAlignment="Top" Padding="16,9"
+                      Classes.danger="{Binding IsScanning}" Command="{Binding ScanCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:StrokeIcon Data="{StaticResource IconSearch}" StrokeThickness="2" IsVisible="{Binding IsIdle}" />
+                  <c:StrokeIcon Data="{StaticResource IconStop}" StrokeThickness="2" IsVisible="{Binding IsScanning}" />
+                  <TextBlock Text="{Binding ScanButtonText}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <c:StrokeIcon Data="{StaticResource IconInfo}" Width="14" Height="14" Foreground="{DynamicResource AccentMistBrush}" />
+                <TextBlock Classes="mono muted" FontSize="11" Text="{Binding ScanStatus}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </StackPanel>
+              <CheckBox Grid.Column="1" Content="Jen nalezené" IsChecked="{Binding ShowOnlyFound}" Margin="10,0" />
+              <Button Grid.Column="2" Classes="ghost" Content="Zrušit výjimky" Command="{Binding ResetOverridesCommand}"
+                      ToolTip.Tip="Zrušit rozhodnutí u jednotlivých složek a řídit se jen pravidly podle názvu" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Panel>
+          <TreeView x:Name="Tree" ItemsSource="{Binding Groups}" Margin="8" Background="Transparent">
+            <TreeView.Styles>
+              <Style Selector="TreeViewItem" x:DataType="vm:DepGroupNode">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+              </Style>
+            </TreeView.Styles>
+            <TreeView.DataTemplates>
+              <!-- Technologie -->
+              <TreeDataTemplate DataType="vm:DepGroupNode" ItemsSource="{Binding VisibleRules}">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="40" Margin="0,0,8,0">
+                  <CheckBox Classes="compact" VerticalAlignment="Center" IsChecked="{Binding IsSkipped, Mode=TwoWay}"
+                            ToolTip.Tip="Přeskočit všechny složky této technologie" />
+                  <c:FileIconBadge Grid.Column="1" Info="{Binding Icon}" BoxSize="30" IconSize="16" BoxRadius="9" Margin="4,0,11,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="mono secondary" FontSize="11" Text="{Binding SummaryText}" VerticalAlignment="Center" />
+                </Grid>
+              </TreeDataTemplate>
+              <!-- Typ slozky -->
+              <TreeDataTemplate DataType="vm:DepRuleNode" ItemsSource="{Binding Hits}">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="38" Margin="0,2,8,2">
+                  <CheckBox Classes="compact" VerticalAlignment="Center" IsChecked="{Binding IsSkipped, Mode=TwoWay}"
+                            ToolTip.Tip="Přeskočit všechny složky s tímto názvem" />
+                  <c:FileIconBadge Grid.Column="1" Info="{Binding Icon}" ShowBox="False" IconSize="15" Margin="4,0,9,0" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Classes="mono" FontSize="12.5" FontWeight="SemiBold" Text="{Binding Name}" />
+                    <TextBlock Classes="caption" FontSize="10.5" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Classes="mono muted" FontSize="11" Text="{Binding SummaryText}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                </Grid>
+              </TreeDataTemplate>
+              <!-- Konkretni slozka -->
+              <TreeDataTemplate DataType="vm:DepHitNode">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" MinHeight="34" Margin="0,1,8,1">
+                  <CheckBox Classes="compact" VerticalAlignment="Center" IsChecked="{Binding IsSkipped, Mode=TwoWay}" />
+                  <c:FileIconBadge Grid.Column="1" Info="{Binding Icon}" BoxSize="24" IconSize="13" BoxRadius="7" Margin="4,0,9,0" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="0">
+                    <TextBlock FontSize="12" FontWeight="Medium" Text="{Binding ProjectName}" Classes.strike="{Binding IsSkipped}" />
+                    <TextBlock Classes="mono muted" FontSize="10.5" Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Hit.FullPath}" />
+                  </StackPanel>
+                  <Border Grid.Column="3" Classes="state" Classes.skip="{Binding IsSkipped}" Margin="8,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StateText}" />
+                  </Border>
+                  <TextBlock Grid.Column="4" Classes="mono" FontSize="11.5" Text="{Binding SizeText}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Right" />
+                </Grid>
+              </TreeDataTemplate>
+            </TreeView.DataTemplates>
+          </TreeView>
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <!-- ================= Souhrn ================= -->
+    <Border Grid.Column="1" Classes="glass-main" Margin="8,0,0,0" ClipToBounds="True">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20,18" Spacing="16">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="overline" Text="DOPAD NA ZÁLOHU" />
+            <TextBlock Classes="h2" Text="Co se ušetří" />
+          </StackPanel>
+
+          <!-- Pomer preskoceno / zalohovano -->
+          <Border Classes="glass-tile" Padding="16">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="tilelabel caption" Text="Přeskočí se" />
+                  <TextBlock Classes="kpi" Text="{Binding SkippedText}" Foreground="{DynamicResource SuccessBrush}" />
+                </StackPanel>
+                <Border Grid.Column="1" Classes="badge success" VerticalAlignment="Top">
+                  <TextBlock Text="{Binding SkippedPercentText}" />
+                </Border>
+              </Grid>
+              <ProgressBar Classes="forest" Value="{Binding SkippedPercent}" />
+              <Grid ColumnDefinitions="*,*,*">
+                <Border Classes="stat" Margin="0,0,4,0">
+                  <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Nalezeno" />
+                    <TextBlock Classes="stat-value" FontSize="12" Text="{Binding TotalText}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="stat" Margin="4,0">
+                  <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Zálohuje se" />
+                    <TextBlock Classes="stat-value" FontSize="12" Text="{Binding IncludedText}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="stat" Margin="4,0,0,0">
+                  <StackPanel>
+                    <TextBlock Classes="stat-label" Text="Složek" />
+                    <TextBlock Classes="stat-value" FontSize="12" Text="{Binding CountText}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Nejvetsi slozky -->
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h3" FontSize="12.5" Text="Největší složky závislostí" Margin="2,0,0,0" />
+            <TextBlock Classes="caption" FontSize="11" IsVisible="{Binding ShowIntro}" Margin="2,0,0,0"
+                       Text="Po prohledání se tu zobrazí největší nalezené složky." />
+            <ItemsControl ItemsSource="{Binding TopHits}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DepHitNode">
+                  <Border Classes="glass-input" CornerRadius="12" Padding="10,8" Margin="0,0,0,6">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <CheckBox Classes="compact" IsChecked="{Binding IsSkipped, Mode=TwoWay}" VerticalAlignment="Center"
+                                ToolTip.Tip="Zaškrtnuto = přeskočit" />
+                      <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding ProjectName}" /><Run Text="  " /><Run Text="{Binding Rule.Name}" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource AccentMistBrush}" />
+                        </TextBlock>
+                        <TextBlock Classes="mono muted" FontSize="10" Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="mono" FontSize="12" FontWeight="SemiBold" Text="{Binding SizeText}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Napoveda -->
+          <Border Classes="glass-tile" Padding="14">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:StrokeIcon Data="{StaticResource IconShieldCheck}" Foreground="{DynamicResource SuccessBrush}" />
+                <TextBlock Classes="h3" FontSize="12.5" Text="Bezpečnost" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Classes="caption" FontSize="11" TextWrapping="Wrap"
+                         Text="Ze zdrojového disku se nikdy nic nemaže. .git, .env, *.csproj, package.json a další chráněné položky se zálohují vždy. Pozor na názvy jako packages, vendor, target nebo out – v některých projektech obsahují vlastní kód, proto je tu můžete u konkrétních složek odškrtnout." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

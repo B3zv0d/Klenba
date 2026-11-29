@@ -1,0 +1,398 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Zalohovac.ViewModels"
+             xmlns:m="using:Zalohovac.Models"
+             xmlns:c="using:Zalohovac.Controls"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="600"
+             x:Class="Zalohovac.Views.BackupView"
+             x:DataType="vm:BackupViewModel">
+
+  <UserControl.Styles>
+    <!-- Zivy stavovy odznak v hlavicce prave karty -->
+    <Style Selector="Border.live">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{StaticResource SurfaceWhite5Brush}" />
+      <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.live TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Border.live.running">
+      <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+    <Style Selector="Border.live.running TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.live.done">
+      <Setter Property="Background" Value="{DynamicResource SuccessTintBrush}" />
+      <Setter Property="BorderBrush" Value="#594CC38A" />
+    </Style>
+    <Style Selector="Border.live.done TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+    <Style Selector="Border.live.warning">
+      <Setter Property="Background" Value="{DynamicResource WarningTintBrush}" />
+      <Setter Property="BorderBrush" Value="#59F5B742" />
+    </Style>
+    <Style Selector="Border.live.warning TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.tilelabel">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="56*,44*">
+
+    <!-- ================= LEVA KARTA: zdrojove polozky ================= -->
+    <Border Classes="glass-main" Margin="0,0,8,0" ClipToBounds="True">
+      <DockPanel>
+        <!-- Hlavicka -->
+        <Border DockPanel.Dock="Top" Classes="divider-bottom" Padding="20,15,14,14">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock Classes="h2" Text="Zdrojové složky a soubory" VerticalAlignment="Center" />
+              <Border Classes="badge">
+                <TextBlock Text="{Binding SelectedSummary}" />
+              </Border>
+              <Border Classes="badge neutral" IsVisible="{Binding IsScanningSizes}">
+                <TextBlock Text="měřím velikosti…" />
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center"
+                        IsEnabled="{Binding IsIdle}">
+              <Button Classes="ghost" Content="Vybrat vše" Command="{Binding SelectAllCommand}" />
+              <TextBlock Text="|" Foreground="#26FFFFFF" VerticalAlignment="Center" />
+              <Button Classes="ghost" Content="Zrušit výběr" Command="{Binding SelectNoneCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Spodni lista -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceFooterBrush}"
+                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="16,11">
+          <Grid ColumnDefinitions="Auto,Auto,*">
+            <Button Classes="tile" Command="{Binding AddFolderCommand}" IsEnabled="{Binding IsIdle}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:StrokeIcon Data="{StaticResource IconFolderPlus}" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Text="Přidat složku" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Classes="tile" Margin="8,0,0,0" Command="{Binding AddFileCommand}" IsEnabled="{Binding IsIdle}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:StrokeIcon Data="{StaticResource IconFilePlus}" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Text="Přidat soubor" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6">
+              <TextBlock Classes="caption" Text="Odhad dat k přenosu:" VerticalAlignment="Center" />
+              <TextBlock Classes="mono" FontSize="12.5" FontWeight="SemiBold" Text="{Binding EstimatedText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Seznam polozek -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Sources}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="m:BackupSourceItem">
+                <Border Classes="row" Classes.active="{Binding IsActive}" Classes.missing="{Binding IsMissing}">
+                  <Grid ColumnDefinitions="Auto,Auto,*,124,100,32,30">
+                    <CheckBox Classes="compact" VerticalAlignment="Center"
+                              IsChecked="{Binding IsSelected}"
+                              IsEnabled="{Binding CanSelect}" />
+
+                    <c:FileIconBadge Grid.Column="1" Info="{Binding Icon}" BoxSize="36" IconSize="18" BoxRadius="11"
+                                     Margin="4,0,12,0" VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Border Classes="badge neutral" Padding="7,0">
+                          <TextBlock Text="{Binding Tag}" FontSize="10" />
+                        </Border>
+                        <Border Classes="badge warning" Padding="7,0" IsVisible="{Binding HasExclusions}">
+                          <TextBlock Text="{Binding ExclusionText}" FontSize="10" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Classes="mono muted" FontSize="11" Text="{Binding DisplayPath}"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="10,0,14,0">
+                      <TextBlock Classes="mono" FontSize="12.5" FontWeight="Medium" HorizontalAlignment="Right"
+                                 Text="{Binding SizeText}" />
+                      <TextBlock Classes="mono" FontSize="10" HorizontalAlignment="Right"
+                                 Foreground="{DynamicResource SuccessBrush}"
+                                 Text="{Binding SavedText}" IsVisible="{Binding HasSaved}" />
+                    </StackPanel>
+
+                    <Border Grid.Column="4" CornerRadius="999" Padding="10,4" VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                            Background="{Binding StatusTint}" BorderBrush="{Binding StatusEdge}" BorderThickness="1">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <Ellipse Width="7" Height="7" Fill="{Binding StatusBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Margin="7,0,0,0"
+                                   Foreground="{Binding StatusBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </Border>
+
+                    <Button Grid.Column="5" Classes="flatrow" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            ToolTip.Tip="Procházet obsah a vybrat, co zálohovat"
+                            IsVisible="{Binding IsDirectory}"
+                            IsEnabled="{Binding $parent[ItemsControl].((vm:BackupViewModel)DataContext).IsIdle}"
+                            Command="{Binding $parent[ItemsControl].((vm:BackupViewModel)DataContext).BrowseCommand}"
+                            CommandParameter="{Binding}">
+                      <c:StrokeIcon Data="{StaticResource IconFolderOpen}" Width="15" Height="15" />
+                    </Button>
+
+                    <Button Grid.Column="6" Classes="icon small" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            ToolTip.Tip="Odebrat ze seznamu (na disku se nic nemaže)"
+                            IsEnabled="{Binding $parent[ItemsControl].((vm:BackupViewModel)DataContext).IsIdle}"
+                            Command="{Binding $parent[ItemsControl].((vm:BackupViewModel)DataContext).RemoveSourceCommand}"
+                            CommandParameter="{Binding}">
+                      <c:StrokeIcon Data="{StaticResource IconClose}" Width="13" Height="13" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- ================= PRAVA KARTA: telemetrie ================= -->
+    <Border Grid.Column="1" Classes="glass-main" Margin="8,0,0,0" ClipToBounds="True">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20,18" Spacing="14">
+
+          <!-- Hlavicka -->
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="overline" Text="PŘEHLED OPERACE" />
+              <TextBlock Classes="h2" Text="{Binding StatusTitle}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="live"
+                    Classes.running="{Binding IsLiveRunning}"
+                    Classes.done="{Binding IsLiveDone}"
+                    Classes.warning="{Binding IsLiveWarning}">
+              <TextBlock Classes="mono" FontSize="11" Text="{Binding LiveStatusText}" />
+            </Border>
+          </Grid>
+
+          <!-- Cil zalohy: vlastni slozka na disku -->
+          <Border Classes="glass-input" Padding="12,10" CornerRadius="14">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentTintBrush}"
+                      BorderBrush="{DynamicResource AccentSoftBrush}" BorderThickness="1" VerticalAlignment="Center">
+                <c:StrokeIcon Data="{StaticResource IconTarget}" Foreground="{DynamicResource AccentBrush}" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="11,0" VerticalAlignment="Center" Spacing="1">
+                <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Text="Cíl zálohy" />
+                <TextBlock Classes="mono" FontSize="11.5" FontWeight="Medium" TextTrimming="CharacterEllipsis"
+                           Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TargetFolderDisplay}"
+                           ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TargetHint}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}">
+                <Button Classes="ghost" Padding="10,5"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChooseTargetFolderCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:StrokeIcon Data="{StaticResource IconFolderOpen}" Width="14" Height="14" />
+                    <TextBlock Text="Změnit složku" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="flatrow" ToolTip.Tip="Ukládat do kořene disku"
+                        IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasCustomTarget}"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ResetTargetFolderCommand}">
+                  <c:StrokeIcon Data="{StaticResource IconReset}" Width="14" Height="14" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- 2x2 Bento dlazdice -->
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+
+            <!-- Zkopirovano -->
+            <Border Classes="glass-tile" Margin="0,0,6,6" MinHeight="104">
+              <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="tilelabel" Text="Zkopírováno" />
+                  <c:StrokeIcon Grid.Column="1" Data="{StaticResource IconArchiveBox}" Foreground="{DynamicResource AccentMistBrush}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Bottom" Margin="0,10,0,0">
+                  <TextBlock Classes="kpi" Text="{Binding CopiedText}" />
+                  <Border Grid.Column="1" Classes="badge" Padding="8,1" VerticalAlignment="Bottom" Margin="0,0,0,5">
+                    <TextBlock Text="GB" FontSize="10" FontWeight="SemiBold" />
+                  </Border>
+                </Grid>
+              </DockPanel>
+            </Border>
+
+            <!-- Usetreno -->
+            <Border Grid.Column="1" Classes="glass-tile" Margin="6,0,0,6" MinHeight="104">
+              <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="tilelabel" Text="Ušetřeno (deps)" />
+                  <c:StrokeIcon Grid.Column="1" Data="{StaticResource IconCheckCircle}" Foreground="{DynamicResource SuccessBrush}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Bottom" Margin="0,10,0,0">
+                  <TextBlock Classes="kpi" Foreground="{DynamicResource SuccessBrush}" Text="{Binding SavedText}" />
+                  <Border Grid.Column="1" Classes="badge success" Padding="8,1" VerticalAlignment="Bottom" Margin="0,0,0,5">
+                    <TextBlock Text="{Binding SavedPercentText}" FontSize="10" FontWeight="SemiBold" />
+                  </Border>
+                </Grid>
+              </DockPanel>
+            </Border>
+
+            <!-- Rychlost -->
+            <Border Grid.Row="1" Classes="glass-tile" Margin="0,6,6,0" MinHeight="118">
+              <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="tilelabel" Text="Rychlost zápisu" />
+                  <c:StrokeIcon Grid.Column="1" Data="{StaticResource IconBolt}" Foreground="{DynamicResource WarningBrush}" />
+                </Grid>
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
+                        Padding="0,7,0,0" Margin="0,6,0,0">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="mono secondary" FontSize="10.5" Text="Soubory:" />
+                    <TextBlock Grid.Column="1" Classes="mono" FontSize="10.5" Text="{Binding FilesText}" />
+                  </Grid>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+                  <TextBlock Classes="kpi" Text="{Binding SpeedText}" />
+                  <TextBlock Classes="secondary" FontSize="12" FontWeight="Medium" Text="MB/s"
+                             VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+
+            <!-- Gauge -->
+            <Border Grid.Row="1" Grid.Column="1" Classes="glass-tile" Margin="6,6,0,0" MinHeight="118">
+              <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="tilelabel" Text="Celkový postup" />
+                  <c:StrokeIcon Grid.Column="1" Data="{StaticResource IconClock}" Foreground="{DynamicResource AccentBrush}" />
+                </Grid>
+                <Panel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,4,0,0">
+                  <Canvas Width="132" Height="70">
+                    <!-- rysky -->
+                    <Arc Canvas.Left="12" Canvas.Top="10" Width="108" Height="108"
+                         StartAngle="180" SweepAngle="180"
+                         Stroke="{DynamicResource BorderGlassSubtleBrush}" StrokeThickness="11" StrokeDashArray="0.2,0.55" />
+                    <!-- podklad -->
+                    <Arc Canvas.Left="12" Canvas.Top="10" Width="108" Height="108"
+                         StartAngle="180" SweepAngle="180"
+                         Stroke="{DynamicResource AccentFaintBrush}" StrokeThickness="7" StrokeLineCap="Round" />
+                    <!-- aktivni oblouk -->
+                    <Arc Canvas.Left="12" Canvas.Top="10" Width="108" Height="108"
+                         StartAngle="180" SweepAngle="{Binding GaugeSweep}"
+                         Stroke="{DynamicResource AccentBrush}" StrokeThickness="7" StrokeLineCap="Round">
+                      <Arc.Transitions>
+                        <Transitions>
+                          <DoubleTransition Property="SweepAngle" Duration="0:0:0.25" Easing="CubicEaseOut" />
+                        </Transitions>
+                      </Arc.Transitions>
+                      <Arc.Effect>
+                        <DropShadowEffect BlurRadius="10" OffsetX="0" OffsetY="0" Color="White" Opacity="0.3" />
+                      </Arc.Effect>
+                    </Arc>
+                  </Canvas>
+                  <TextBlock Classes="kpi" FontSize="22" Text="{Binding PercentText}"
+                             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-2" />
+                </Panel>
+              </DockPanel>
+            </Border>
+          </Grid>
+
+          <!-- Linearni postup -->
+          <ProgressBar Classes="forest" Value="{Binding Percent}" />
+
+          <!-- Zivy monitor aktualniho souboru -->
+          <Border Classes="glass-input" Padding="14,12">
+            <StackPanel Spacing="9">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption" Text="Aktuálně kopírovaný soubor:" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Classes="badge" Padding="8,1">
+                  <TextBlock Text="{Binding CurrentFolderTag}" FontSize="10.5" MaxWidth="170" TextTrimming="CharacterEllipsis" />
+                </Border>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*">
+                <c:FileIconBadge BoxSize="36" IconSize="18" BoxRadius="11"
+                                 Info="{Binding CurrentFilePath, Converter={StaticResource PathToIcon}}"
+                                 IsVisible="{Binding HasCurrentFile}" />
+                <Border Width="36" Height="36" CornerRadius="11" Background="{StaticResource SurfaceWhite5Brush}"
+                        BorderBrush="#1AFFFFFF" BorderThickness="1" IsVisible="{Binding !HasCurrentFile}">
+                  <c:StrokeIcon Data="{StaticResource IconFileGeneric}" Foreground="{DynamicResource AccentMistBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center" Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="mono" FontSize="12" FontWeight="Medium" Text="{Binding CurrentFileName}"
+                               TextTrimming="CharacterEllipsis" MaxWidth="300" />
+                    <Border Classes="badge neutral" Padding="6,0" IsVisible="{Binding HasCurrentFile}">
+                      <TextBlock FontSize="9.5"
+                                 Text="{Binding CurrentFilePath, Converter={StaticResource PathToIcon}, ConverterParameter=label}" />
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Classes="mono muted" FontSize="10.5" Text="{Binding CurrentFileDetail}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Sbalitelny log preskocenych / zamcenych souboru -->
+          <Border Classes="glass-input" ClipToBounds="True">
+            <StackPanel>
+              <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      Padding="14,10" CornerRadius="14" Command="{Binding ToggleSkippedCommand}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <c:StrokeIcon Data="{StaticResource IconWarning}"
+                                Foreground="{DynamicResource AccentMistBrush}" IsVisible="{Binding !HasSkipped}" />
+                  <c:StrokeIcon Data="{StaticResource IconWarning}"
+                                Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding HasSkipped}" />
+                  <TextBlock Grid.Column="1" Margin="9,0" FontSize="12" FontWeight="Medium" VerticalAlignment="Center">
+                    <Run Text="Přeskočené / zamčené soubory (" /><Run Text="{Binding SkippedCount}" FontFamily="{StaticResource MonoFont}" /><Run Text=")" />
+                  </TextBlock>
+                  <c:StrokeIcon Grid.Column="2" Data="{StaticResource IconChevronDown}" Width="14" Height="14"
+                                Foreground="{DynamicResource TextMutedBrush}" />
+                </Grid>
+              </Button>
+              <Border IsVisible="{Binding IsSkippedExpanded}" BorderBrush="{DynamicResource DividerBrush}"
+                      BorderThickness="0,1,0,0" Padding="12,8" MaxHeight="150">
+                <Panel>
+                  <TextBlock Classes="mono muted" FontSize="11" IsVisible="{Binding !HasSkipped}"
+                             Text="Zatím nebyly zaznamenány žádné zamčené soubory." />
+                  <ScrollViewer IsVisible="{Binding HasSkipped}">
+                    <ItemsControl ItemsSource="{Binding SkippedFiles}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:LogEntry">
+                          <Grid ColumnDefinitions="Auto,*" Margin="0,3">
+                            <c:FileIconBadge Info="{Binding Icon}" BoxSize="22" IconSize="13" BoxRadius="7" VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                              <TextBlock Classes="mono" FontSize="11" Text="{Binding Message}" TextWrapping="Wrap"
+                                         Foreground="{DynamicResource WarningBrush}" />
+                              <TextBlock Classes="mono muted" FontSize="10" Text="{Binding FilePath}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Panel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

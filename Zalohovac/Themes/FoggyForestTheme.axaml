@@ -1,0 +1,719 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Zalohovac.Controls">
+
+  <!--
+    Foggy Forest Spatial Glass - paleta:
+      Dark Teal #113334 | Dark Slate Grey #20534F | Stormy Teal #2C6565 | Pine Blue #3E7977 | Light Blue #B9DAE0
+    Light Blue je jediny ostry akcent (CTA, aktivni vyber, hlavni ukazatel postupu).
+  -->
+  <Styles.Resources>
+    <!-- Zakladni barvy palety -->
+    <Color x:Key="DarkTealColor">#FF113334</Color>
+    <Color x:Key="DarkSlateGreyColor">#FF20534F</Color>
+    <Color x:Key="StormyTealColor">#FF2C6565</Color>
+    <Color x:Key="PineBlueColor">#FF3E7977</Color>
+    <Color x:Key="LightBlueColor">#FFB9DAE0</Color>
+
+    <!-- Pozadi & mlha -->
+    <SolidColorBrush x:Key="BgDeepBrush" Color="#FF081A1B" />
+    <SolidColorBrush x:Key="BgTealBrush" Color="#FF113334" />
+
+    <!-- Sklenene povrchy -->
+    <SolidColorBrush x:Key="SurfaceGlassMainBrush" Color="#BF0E2C2D" />
+    <SolidColorBrush x:Key="SurfaceGlassTileBrush" Color="#8C20534F" />
+    <SolidColorBrush x:Key="SurfaceGlassHoverBrush" Color="#C02C6565" />
+    <SolidColorBrush x:Key="SurfaceInputBrush" Color="#C0091D1F" />
+    <SolidColorBrush x:Key="SurfacePillNavBrush" Color="#D0113334" />
+    <SolidColorBrush x:Key="SurfaceFooterBrush" Color="#80091D1F" />
+    <SolidColorBrush x:Key="SurfaceWhite5Brush" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="SurfaceWhite10Brush" Color="#1AFFFFFF" />
+
+    <!-- Okraje -->
+    <SolidColorBrush x:Key="BorderGlassSubtleBrush" Color="#24B9DAE0" />
+    <SolidColorBrush x:Key="BorderGlassHoverBrush" Color="#4DB9DAE0" />
+    <SolidColorBrush x:Key="BorderAccentGlowBrush" Color="#80B9DAE0" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#14B9DAE0" />
+
+    <!-- Akcenty -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFB9DAE0" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFD6ECF0" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF9FC6CE" />
+    <SolidColorBrush x:Key="AccentTintBrush" Color="#26B9DAE0" />
+    <SolidColorBrush x:Key="AccentTextOnBrush" Color="#FF0B2224" />
+    <SolidColorBrush x:Key="PineBlueBrush" Color="#FF3E7977" />
+    <SolidColorBrush x:Key="StormyTealBrush" Color="#FF2C6565" />
+    <SolidColorBrush x:Key="DarkSlateGreyBrush" Color="#FF20534F" />
+    <SolidColorBrush x:Key="AccentMistBrush" Color="#FF8DBFC5" />
+
+    <!-- Stavove barvy -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF4CC38A" />
+    <SolidColorBrush x:Key="SuccessTintBrush" Color="#264CC38A" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFF5B742" />
+    <SolidColorBrush x:Key="WarningTintBrush" Color="#26F5B742" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFF06464" />
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#FFF47E7E" />
+    <SolidColorBrush x:Key="DangerTintBrush" Color="#26F06464" />
+
+    <!-- Typografie -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFA9C7CB" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#FF739A9E" />
+
+    <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI, Inter</FontFamily>
+    <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI, Inter</FontFamily>
+    <FontFamily x:Key="MonoFont">Cascadia Code, Cascadia Mono, JetBrains Mono, Consolas</FontFamily>
+
+    <!-- Prechody -->
+    <LinearGradientBrush x:Key="ProgressGradientBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Offset="0" Color="#FF6FA7A9" />
+      <GradientStop Offset="1" Color="#FFB9DAE0" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CapacityGradientBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Offset="0" Color="#FFB9DAE0" />
+      <GradientStop Offset="1" Color="#FF4CC38A" />
+    </LinearGradientBrush>
+
+    <!-- Prepisy Fluent zdroju (vstupy, ComboBox, TreeView, ListBox) -->
+    <SolidColorBrush x:Key="TextControlBackground" Color="#C0091D1F" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#D00C2426" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#E0091D1F" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#2EB9DAE0" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4DB9DAE0" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFB9DAE0" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF739A9E" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF739A9E" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF739A9E" />
+    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#80B9DAE0" />
+
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#C0091D1F" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#D00F2A2C" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#E00F2A2C" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="#C0091D1F" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#60091D1F" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#2EB9DAE0" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4DB9DAE0" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#80B9DAE0" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FA0C2627" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#4DB9DAE0" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#262C6565" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#4D3E7977" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#663E7977" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#FFA9C7CB" />
+
+    <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="#1FB9DAE0" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#2BB9DAE0" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundPressed" Color="#2BB9DAE0" />
+    <SolidColorBrush x:Key="TreeViewItemForeground" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundPointerOver" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="#FFEEF6F7" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundSelectedPointerOver" Color="#FFEEF6F7" />
+
+    <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#12B9DAE0" />
+    <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#24B9DAE0" />
+    <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#24B9DAE0" />
+
+    <SolidColorBrush x:Key="ToolTipBackground" Color="#F50C2627" />
+    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#4DB9DAE0" />
+    <SolidColorBrush x:Key="ToolTipForeground" Color="#FFEEF6F7" />
+
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#4DB9DAE0" />
+    <SolidColorBrush x:Key="AccentFaintBrush" Color="#0FB9DAE0" />
+    <SolidColorBrush x:Key="SurfaceSolidBrush" Color="#FA0E2B2C" />
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FF081A1B" />
+    <SolidColorBrush x:Key="TitleBandBrush" Color="#8C081A1B" />
+
+    <CornerRadius x:Key="OverlayCornerRadius">14</CornerRadius>
+    <Thickness x:Key="ComboBoxDropdownBorderPadding">6</Thickness>
+
+    <SolidColorBrush x:Key="ScrollTrackBrush" Color="#0DB9DAE0" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#47B9DAE0" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#80B9DAE0" />
+
+    <!-- ===== Tenky zaobleny scrollbar (bez sipek, akcent tematu) ===== -->
+    <ControlTheme x:Key="KlenbaScrollThumb" TargetType="Thumb">
+      <Setter Property="Background" Value="{DynamicResource ScrollThumbBrush}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" CornerRadius="999" />
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="KlenbaScrollPage" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="KlenbaScrollBar" TargetType="ScrollBar">
+      <Setter Property="Cursor" Value="Arrow" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{DynamicResource ScrollTrackBrush}" CornerRadius="999" Margin="6,6,3,6">
+            <Track Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                   ViewportSize="{TemplateBinding ViewportSize}"
+                   Orientation="{TemplateBinding Orientation}"
+                   IsDirectionReversed="True">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource KlenbaScrollPage}" />
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource KlenbaScrollPage}" />
+              </Track.IncreaseButton>
+              <Thumb Name="thumb" Theme="{StaticResource KlenbaScrollThumb}" MinHeight="28" />
+            </Track>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:vertical">
+        <Setter Property="Width" Value="15" />
+      </Style>
+      <Style Selector="^:horizontal">
+        <Setter Property="Height" Value="15" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{DynamicResource ScrollTrackBrush}" CornerRadius="999" Margin="6,6,6,3">
+              <Track Minimum="{TemplateBinding Minimum}"
+                     Maximum="{TemplateBinding Maximum}"
+                     Value="{TemplateBinding Value, Mode=TwoWay}"
+                     ViewportSize="{TemplateBinding ViewportSize}"
+                     Orientation="{TemplateBinding Orientation}">
+                <Track.DecreaseButton>
+                  <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource KlenbaScrollPage}" />
+                </Track.DecreaseButton>
+                <Track.IncreaseButton>
+                  <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource KlenbaScrollPage}" />
+                </Track.IncreaseButton>
+                <Thumb Name="thumb" Theme="{StaticResource KlenbaScrollThumb}" MinWidth="28" />
+              </Track>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </Style>
+    </ControlTheme>
+
+    <CrossFade x:Key="PageFade" Duration="0:0:0.16" />
+  </Styles.Resources>
+
+  <!-- Scrollbar: vlastni tenky motiv; obsah se pod nej nikdy nepodsouva -->
+  <Style Selector="ScrollBar">
+    <Setter Property="Theme" Value="{StaticResource KlenbaScrollBar}" />
+  </Style>
+  <Style Selector="ScrollViewer">
+    <Setter Property="AllowAutoHide" Value="False" />
+  </Style>
+  <!-- TreeView/ListBox maji vlastni ScrollViewer s TemplateBinding - nastavit pres attached property -->
+  <Style Selector="TreeView, ListBox, ItemsControl, ComboBox">
+    <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+  </Style>
+
+  <!-- ================== Polozky rozbalovacich seznamu ================== -->
+  <Style Selector="ComboBoxItem">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+
+  <!-- ================== Karty voleb (radio jako karta) ================== -->
+  <Style Selector="Button.option">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.option:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceGlassTileBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.option:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceGlassHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.option.selected">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderAccentGlowBrush}" />
+  </Style>
+  <Style Selector="Button.option.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="Button.option Ellipse.radio-ring">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+    <Setter Property="Stroke" Value="{DynamicResource BorderGlassHoverBrush}" />
+  </Style>
+  <Style Selector="Button.option.selected Ellipse.radio-ring">
+    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="Button.option Ellipse.radio-dot">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.option.selected Ellipse.radio-dot">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="Button.option Border.option-icon">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.option.selected Border.option-icon">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+  <Style Selector="Button.option Border.option-icon c|StrokeIcon">
+    <Setter Property="Foreground" Value="{DynamicResource AccentMistBrush}" />
+  </Style>
+  <Style Selector="Button.option.selected Border.option-icon c|StrokeIcon">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+
+  <!-- ================== Slider ================== -->
+  <Style Selector="Slider">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+
+  <!-- ================== Mini statistika (dlazdice v panelu) ================== -->
+  <Style Selector="Border.stat">
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="11,8" />
+  </Style>
+  <Style Selector="Border.stat TextBlock.stat-label">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+  </Style>
+  <Style Selector="Border.stat TextBlock.stat-value">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,2,0,0" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- ================== Zakladni typografie ================== -->
+  <Style Selector=":is(TopLevel)">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+  </Style>
+  <Style Selector="TextBlock.h3">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.overline">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentMistBrush}" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="11.5" />
+  </Style>
+  <Style Selector="TextBlock.kpi">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="25" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
+  </Style>
+
+  <!-- ================== Sklenene karty ================== -->
+  <Style Selector="Border.glass-main">
+    <Setter Property="Background" Value="{DynamicResource SurfaceGlassMainBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="BoxShadow" Value="0 18 44 -16 #99000000, inset 0 1 0 0 #14FFFFFF" />
+  </Style>
+  <Style Selector="Border.glass-tile">
+    <Setter Property="Background" Value="{DynamicResource SurfaceGlassTileBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="14" />
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #0FFFFFFF" />
+  </Style>
+  <Style Selector="Border.glass-tile:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassHoverBrush}" />
+  </Style>
+  <Style Selector="Border.glass-input">
+    <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+  <Style Selector="Border.glass-pill">
+    <Setter Property="Background" Value="{DynamicResource SurfacePillNavBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="28" />
+    <Setter Property="BoxShadow" Value="0 14 34 -12 #99000000, inset 0 1 0 0 #14FFFFFF" />
+  </Style>
+  <Style Selector="Border.divider-bottom">
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <!-- Odznaky (pill badges) -->
+  <Style Selector="Border.badge">
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="9,2" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.badge > TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="Border.badge.success">
+    <Setter Property="Background" Value="{DynamicResource SuccessTintBrush}" />
+    <Setter Property="BorderBrush" Value="#594CC38A" />
+  </Style>
+  <Style Selector="Border.badge.success > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="Border.badge.warning">
+    <Setter Property="Background" Value="{DynamicResource WarningTintBrush}" />
+    <Setter Property="BorderBrush" Value="#59F5B742" />
+  </Style>
+  <Style Selector="Border.badge.warning > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+  </Style>
+  <Style Selector="Border.badge.danger">
+    <Setter Property="Background" Value="{DynamicResource DangerTintBrush}" />
+    <Setter Property="BorderBrush" Value="#59F06464" />
+  </Style>
+  <Style Selector="Border.badge.danger > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+  </Style>
+  <Style Selector="Border.badge.neutral">
+    <Setter Property="Background" Value="{StaticResource SurfaceWhite5Brush}" />
+    <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+  </Style>
+  <Style Selector="Border.badge.neutral > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+
+  <!-- ================== Tlacitka ================== -->
+  <Style Selector="Button">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+  </Style>
+
+  <!-- Primarni CTA (Light Blue) -->
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextOnBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="20,11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextOnBrush}" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextOnBrush}" />
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="Foreground" Value="#B30B2224" />
+  </Style>
+
+  <!-- Nebezpecna akce (Zastavit) -->
+  <Style Selector="Button.primary.danger">
+    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Foreground" Value="#FF2A0A0A" />
+  </Style>
+  <Style Selector="Button.primary.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+    <Setter Property="Foreground" Value="#FF2A0A0A" />
+  </Style>
+  <Style Selector="Button.primary.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#FFD95656" />
+    <Setter Property="Foreground" Value="#FF2A0A0A" />
+  </Style>
+
+  <!-- Sekundarni sklenene tlacitko -->
+  <Style Selector="Button.tile">
+    <Setter Property="Background" Value="{DynamicResource SurfaceGlassTileBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="13,8" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceGlassHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#E02C6565" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.tile:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#4020534F" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+  </Style>
+
+  <!-- Textove (ghost) tlacitko -->
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceWhite5Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.ghost:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceWhite10Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.ghost:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+  </Style>
+
+  <!-- Ctvercove ikonove tlacitko -->
+  <Style Selector="Button.icon">
+    <Setter Property="Background" Value="{StaticResource SurfaceWhite5Brush}" />
+    <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceWhite10Brush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.icon.small">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+  </Style>
+  <Style Selector="Button.icon.small:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerTintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+  </Style>
+
+  <!-- Male ploche tlacitko v radku seznamu (prochazet) -->
+  <Style Selector="Button.flatrow">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentMistBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.flatrow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="Button.flatrow:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+  </Style>
+
+  <!-- Leva plovouci pill navigace -->
+  <Style Selector="Button.rail">
+    <Setter Property="Width" Value="46" />
+    <Setter Property="Height" Value="46" />
+    <Setter Property="CornerRadius" Value="23" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SurfaceWhite10Brush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.rail.active">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextOnBrush}" />
+  </Style>
+  <Style Selector="Button.rail.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextOnBrush}" />
+  </Style>
+
+  <!-- ================== Radky seznamu ================== -->
+  <Style Selector="Border.row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="20,11,16,11" />
+  </Style>
+  <Style Selector="Border.row:pointerover">
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+  </Style>
+  <Style Selector="Border.row.active">
+    <Setter Property="Background" Value="#14FFFFFF" />
+    <Setter Property="BoxShadow" Value="inset 3 0 0 0 #D9FFFFFF" />
+  </Style>
+  <Style Selector="Border.row.missing">
+    <Setter Property="Opacity" Value="0.62" />
+  </Style>
+
+  <!-- Kompaktni CheckBox / RadioButton -->
+  <Style Selector="CheckBox.compact">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="CheckBox, RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+  <Style Selector="RadioButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <!-- ProgressBar s prechodem -->
+  <Style Selector="ProgressBar.forest">
+    <Setter Property="Height" Value="10" />
+    <Setter Property="MinHeight" Value="10" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderGlassSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource ProgressGradientBrush}" />
+    <Setter Property="Minimum" Value="0" />
+    <Setter Property="Maximum" Value="100" />
+  </Style>
+  <Style Selector="ProgressBar.thin">
+    <Setter Property="Height" Value="5" />
+    <Setter Property="MinHeight" Value="5" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="#1AFFFFFF" />
+    <Setter Property="Foreground" Value="{DynamicResource CapacityGradientBrush}" />
+  </Style>
+
+  <!-- ComboBox bez ramecku (vyber disku v horni liste) -->
+  <Style Selector="ComboBox.bare">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0,0,6,0" />
+    <Setter Property="MinHeight" Value="22" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="ComboBox.bare:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+
+  <!-- TreeView -->
+  <Style Selector="TreeViewItem">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="TreeViewItem /template/ ContentPresenter#PART_HeaderPresenter">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="ToolTip">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- Ikony uvnitr tlacitek dedi barvu popredi -->
+  <Style Selector="c|StrokeIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+</Styles>

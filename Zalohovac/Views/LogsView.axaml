@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Zalohovac.ViewModels"
+             xmlns:m="using:Zalohovac.Models"
+             xmlns:c="using:Zalohovac.Controls"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="600"
+             x:Class="Zalohovac.Views.LogsView"
+             x:DataType="vm:LogsViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="ListBox.log">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="ListBox.log ListBoxItem">
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Classes="glass-main" ClipToBounds="True">
+    <DockPanel Margin="20,16,20,20">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="h2" Text="Detailní log operací" />
+          <TextBlock Classes="caption" Text="Záznam průběhu záloh a obnov, přeskočených dependencies i zamčených souborů" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Classes="badge neutral">
+            <TextBlock><Run Text="Info " /><Run Text="{Binding InfoCount}" /></TextBlock>
+          </Border>
+          <Border Classes="badge warning">
+            <TextBlock><Run Text="Varování " /><Run Text="{Binding WarningCount}" /></TextBlock>
+          </Border>
+          <Border Classes="badge danger">
+            <TextBlock><Run Text="Chyby " /><Run Text="{Binding ErrorCount}" /></TextBlock>
+          </Border>
+          <Button Classes="tile" Margin="6,0,0,0" Command="{Binding ClearCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:StrokeIcon Data="{StaticResource IconTrash}" Width="15" Height="15" />
+              <TextBlock Text="Vyčistit log" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="glass-input" CornerRadius="16">
+        <Panel>
+          <ListBox Classes="log" ItemsSource="{Binding Entries}" SelectionMode="Single">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="m:LogEntry">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+                  <TextBlock Classes="mono muted" FontSize="11.5" Text="{Binding TimeText}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" CornerRadius="999" Padding="7,1" Margin="12,0" MinWidth="70"
+                          Background="{Binding LevelTint}" VerticalAlignment="Center">
+                    <TextBlock Classes="mono" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               Foreground="{Binding LevelBrush}" Text="{Binding LevelText}" />
+                  </Border>
+                  <c:FileIconBadge Grid.Column="2" Info="{Binding Icon}" BoxSize="24" IconSize="13" BoxRadius="7"
+                                   Margin="0,0,10,0" VerticalAlignment="Center" IsVisible="{Binding HasFile}" />
+                  <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Classes="mono" FontSize="11.5" Text="{Binding Message}" TextWrapping="Wrap" />
+                    <TextBlock Classes="mono muted" FontSize="10.5" Text="{Binding FilePath}" IsVisible="{Binding HasFile}"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="mono muted" FontSize="12" Text="Log je prázdný." IsVisible="{Binding IsEmpty}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+      </Border>
+    </DockPanel>
+  </Border>
+</UserControl>
